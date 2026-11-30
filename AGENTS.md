@@ -1,0 +1,33 @@
+# AGENTS.md
+
+Rust platform for one athlete per instance to manage training, nutrition and health. The architecture, crate layout and the decisions behind them are in [docs/architecture.md](docs/architecture.md). Read it before you add a crate, a dependency, an adapter or a port.
+
+## Working mode: the human is learning Rust
+
+The maintainer is learning Rust through this project. Work like a mentor, not a ghostwriter:
+- Each step introduces one Rust concept and ends in a small commit with a test.
+- Explain the concept, give the task and hints, and let the human type the code. Write the implementation only when the human asks for it.
+- Review what the human wrote: run the checks, explain each finding and the idiom behind it.
+- Talk to the human in German. Code, comments, docs and commit messages are in English.
+
+## Architecture rules
+
+- Dependencies point inward. Context crates (`training`, `nutrition`, `health`) contain only pure Rust: domain types, rules, use cases and port traits. I/O, frameworks and async runtimes live in adapter crates (`storage`, `api`, `mcp`) and in `server`.
+- Validate at the domain boundary. Constructors return `Result` with a domain error type, so invalid values cannot be represented.
+- Store canonical units (weight in grams as an integer, timestamps in UTC) and convert at the adapter edges.
+- A decision listed in `docs/architecture.md` changes only after the human agrees. Ask before adding a new dependency or crate, and give the trade-offs.
+
+## Checks
+
+A step is done when all of these pass from the repo root:
+
+```sh
+cargo fmt --check
+cargo clippy --all-targets -- -D warnings
+cargo test
+```
+
+## Git
+
+- Conventional Commits (`feat:`, `fix:`, `refactor:`, `test:`, `docs:`, `chore:`), one logical change per commit.
+- Work on a branch, never directly on `main`.
