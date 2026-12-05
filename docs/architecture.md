@@ -35,8 +35,6 @@ Dependencies point inward only. A context crate depends on no adapter crate and 
 | `crates/mcp` | MCP adapter for agents, same use cases as `api` |
 | `crates/server` | Binary: config from env, wiring, startup |
 
-A crate is created when the first step needs it, not before.
-
 How the code changes for typical extensions:
 - New domain area: a new context crate, plus one module in each adapter crate that serves it.
 - New interface: a new driving adapter crate that calls the existing use cases.
