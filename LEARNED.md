@@ -82,3 +82,18 @@ Format: one entry per concept, newest at the bottom.
 - Learned in: step 2 of PLAN.md (field of `ExerciseName`)
 - Summary: `String` is owned, growable text. A literal like `"Deadlift"` is not a `String` (it is a `&str`); `String::from("Deadlift")` creates one. A `String` can be compared with a literal directly.
 - Example: `ExerciseName(String::from("Deadlift"))`
+
+## `impl`, associated functions and `Self`
+- Learned in: step 2 of PLAN.md (`ExerciseName::new`)
+- Summary: Functions that belong to a type go into an `impl Type { ... }` block. Inside it, `Self` is the type itself. A function without `self` is an associated function, called as `Type::function()`; the constructor is named `new` by convention. A private field means only code in the same module (including its `tests` child module) can build the value directly.
+- Example: `impl ExerciseName { pub fn new(name: String) -> Self { Self(name) } }`
+
+## Ownership, references and `&str`
+- Learned in: step 2 of PLAN.md (`ExerciseName::as_str`)
+- Summary: Every value has one owner. Passing a `String` without `&` moves it: the caller cannot use it afterwards. Small `Copy` types like `u64` are copied instead. `&value` borrows: the callee may read but not keep or change it, and the reference cannot outlive the value. `&str` is borrowed text; a literal is a `&str`, and `&string` turns into `&str` automatically. In `&self.0`, the field access binds first, so the reference points to the field.
+- Example: `pub fn as_str(&self) -> &str { &self.0 }`
+
+## Methods with `&self`
+- Learned in: step 2 of PLAN.md (`ExerciseName::as_str`)
+- Summary: A method is a function in an `impl` block whose first parameter is `self`; it is called with a dot: `name.as_str()`. `&self` borrows the value, so the method can read it but not move fields out of it. Tests use the public methods, not private fields, so they test behavior instead of storage.
+- Example: `exercise_name.as_str()`
