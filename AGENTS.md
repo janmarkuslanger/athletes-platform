@@ -18,7 +18,7 @@ The maintainer is learning Rust through this project. Work like a mentor, not a 
 
 ### Plan
 
-[PLAN.md](PLAN.md) holds the current plan and its open decisions. Follow its steps in order and check off a step in the commit that completes it.
+[PLAN.md](PLAN.md) holds the current plan and its open decisions. Follow its steps in order and check off a step in the commit that completes it. The plan covers only the current piece of work: when its last step is done, delete `PLAN.md` in a final commit on the branch. Decisions that outlive the plan go into `docs/architecture.md` first.
 
 ## Architecture rules
 
