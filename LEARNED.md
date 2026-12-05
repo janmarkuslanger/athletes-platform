@@ -32,3 +32,13 @@ Format: one entry per concept, newest at the bottom.
 - Learned in: step 1 of PLAN.md (first `cargo build`)
 - Summary: Cargo writes the exact version of every dependency it used into `Cargo.lock`, so every machine builds the same thing. It is generated, never edited by hand, and committed to the repo.
 - Example: `Cargo.lock`
+
+## Functions
+- Learned in: step 1 of PLAN.md (`multiply` in `crates/training/src/lib.rs`)
+- Summary: `fn name(param: Type) -> ReturnType { ... }`; parameter and return types are always written out, names are `snake_case`. Integer types: `u64` (unsigned, 64 bit), `i32` (signed) and so on. `pub` makes the function callable from outside.
+- Example: `pub fn multiply(left: u64, right: u64) -> u64 { left * right }`
+
+## Expressions and statements
+- Learned in: step 1 of PLAN.md (semicolon experiment in `multiply`)
+- Summary: An expression produces a value; a `;` turns it into a statement and discards the value. A block's value is its last expression without `;`, otherwise `()` ("unit", no value). That is how functions return without `return`.
+- Example: `left * right` returns a `u64`; `left * right;` makes the body `()` → error E0308
