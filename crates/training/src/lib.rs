@@ -2,8 +2,10 @@ pub fn add(left: u64, right: u64) -> u64 {
     left + right
 }
 
-pub fn multiply(left: u64, right: u64) -> u64 {
-    left * right
+pub mod math {
+    pub fn multiply(left: u64, right: u64) -> u64 {
+        left * right
+    }
 }
 
 #[cfg(test)]
@@ -18,7 +20,7 @@ mod tests {
 
     #[test]
     fn check_multiply() {
-        let result = multiply(3, 4);
+        let result = math::multiply(3, 4);
         assert_eq!(result, 12);
     }
 }

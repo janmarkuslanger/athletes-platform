@@ -52,3 +52,13 @@ Format: one entry per concept, newest at the bottom.
 - Learned in: step 1 of PLAN.md (test for `multiply`)
 - Summary: `let name = value;` binds a value to a variable. The type is inferred by the compiler when it is clear from the value.
 - Example: `let result = multiply(3, 4);`
+
+## Modules, visibility and `use`
+- Learned in: step 1 of PLAN.md (moving `multiply` into `mod math`)
+- Summary: `mod name { ... }` creates a module, a namespace inside the crate; `lib.rs` is the crate root. Items are private by default, `pub` makes them visible outside their module, and child modules see everything in their parents. Paths use `::`, with `super::` for the parent and `crate::` for the root. `use` brings a name into scope; `use super::*` brings everything from the parent, including its modules. A local definition takes precedence over a glob import.
+- Example: `pub mod math { pub fn multiply(...) }`, called as `math::multiply(3, 4)` in `mod tests`
+
+## `cargo fmt`
+- Learned in: step 1 of PLAN.md (extra blank lines in `lib.rs`)
+- Summary: rustfmt is Rust's official formatter. `cargo fmt` rewrites all `.rs` files in the standard style; `cargo fmt --check` only reports differences as a diff. Run `cargo fmt` and `cargo test` before calling a step done.
+- Example: `cargo fmt`
