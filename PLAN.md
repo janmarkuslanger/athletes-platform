@@ -1,0 +1,93 @@
+# Plan: Training walking skeleton via MCP
+
+Goal: the smallest possible strength-training feature that an agent can use end to end through MCP: an exercise pool. The agent can add an exercise (for example "Deadlift") and list all exercises.
+
+Planning workouts comes next and builds on this pool:
+- A workout references exercises by `ExerciseId`, never by a copy of the name.
+- The pool is the set of exercises an agent may choose from when it generates a workout. It is not a separate aggregate; it is simply all stored exercises (the `ExerciseRepository`).
+
+```
+agent ──MCP (stdio)──▶ mcp ──▶ training use cases ──▶ ExerciseRepository port
+                                                          ▲
+                                         storage (in-memory first, SQLite later)
+          server (binary) wires everything together
+```
+
+## Working agreement
+
+- The human writes all code. Claude gives one step at a time: the Rust concept, the task, hints, and then reviews.
+- Claude commits every successful micro-step. A step is complete once it has at least one test and passes the checks from `AGENTS.md`:
+  `cargo fmt --check`, `cargo clippy --all-targets -- -D warnings`, `cargo test`.
+- Check off a step here in the same commit that completes it.
+
+## Open decisions (need the human's agreement before the step that needs them)
+
+| # | Question | Proposal | Trade-off | Needed in step |
+|---|---|---|---|---|
+| D2 | Storage for the skeleton | In-memory adapter first, SQLite as the next milestone | Fewer new concepts at once; data is lost on restart until SQLite lands. | step 9 |
+| D3 | ID crate | `uuid` with the `v7` feature | Already decided (UUIDv7); only the crate is new. | step 3 |
+| D5 | Error types | Hand-written `Display` + `std::error::Error` first, maybe `thiserror` later | Hand-written teaches the traits; `thiserror` removes boilerplate. | step 5 |
+| D6 | MCP SDK | `rmcp` (official Rust MCP SDK) with `tokio`, `serde`, `schemars` | Official and maintained; brings macros and async. | step 10 |
+| D7 | MCP transport | stdio first (local, no auth); Streamable HTTP + bearer token later | stdio is the simplest to wire and to test from an MCP client. | step 11 |
+
+Decided:
+- MCP is the only interface in this plan; the REST/JSON adapter is out of scope (see "Afterwards").
+- Actual vs. planned values are not recorded, and weights are not filled in after a workout. A weight is either known when planning or left empty (built up during the session).
+
+## Domain model (first version)
+
+- `Exercise`: `id: ExerciseId`, `name: ExerciseName`.
+- `ExerciseId`: UUIDv7.
+- `ExerciseName`: trimmed, non-empty, at most 100 characters.
+- Rule: exercise names are unique in the pool, compared case-insensitively ("Deadlift" and "deadlift" are the same exercise).
+
+Deliberately left out for now: categories, muscle groups, equipment, renaming and deleting exercises.
+
+## Steps
+
+### Milestone 1: domain in `crates/training` (pure Rust)
+
+- [ ] **1. Workspace and first crate** — Concept: Cargo workspaces, library crates, modules, `#[cfg(test)]`.
+  Root `Cargo.toml` as a workspace, `crates/training` as a library with one trivial test.
+  Commit: `chore: set up cargo workspace with training crate`
+- [ ] **2. `ExerciseName`** — Concept: newtypes, `String` vs `&str`, ownership, `Result` and a first error enum.
+  `ExerciseName::new(impl Into<String>) -> Result<ExerciseName, ExerciseNameError>`; tests for empty, whitespace only, trimming, too long.
+  Commit: `feat(training): add validated ExerciseName`
+- [ ] **3. `ExerciseId`** — Concept: external crates and features (D3), `derive` (`Debug`, `Clone`, `Copy`, `PartialEq`, `Eq`, `Hash`), `Display`.
+  Commit: `feat(training): add ExerciseId based on UUIDv7`
+- [ ] **4. `Exercise`** — Concept: struct composition, private fields with getters, constructors that enforce invariants.
+  Commit: `feat(training): add Exercise`
+- [ ] **5. One error type for the context** — Concept: `enum` with data, `std::error::Error`, `From` and the `?` operator (D5).
+  Includes a variant for a duplicate exercise name.
+  Commit: `refactor(training): unify domain errors in TrainingError`
+
+### Milestone 2: port and use cases
+
+- [ ] **6. `ExerciseRepository` port** — Concept: traits, `async fn` in traits, `Send` bounds.
+  Methods: `save(&Exercise)`, `list() -> Vec<Exercise>`, `find_by_name(&ExerciseName) -> Option<Exercise>`.
+  Commit: `feat(training): add ExerciseRepository port`
+- [ ] **7. Fake repository for tests** — Concept: interior mutability (`Mutex`), test helpers, running async tests without a runtime dependency in the domain crate (discuss options).
+  Commit: `test(training): add in-memory fake repository`
+- [ ] **8. Use cases `AddExercise` and `ListExercises`** — Concept: generics and trait bounds, dependency injection without a framework, a rule that needs the repository (unique names).
+  Commit: `feat(training): add AddExercise and ListExercises use cases`
+
+### Milestone 3: adapters and end to end
+
+- [ ] **9. `crates/storage` with an in-memory adapter** — Concept: a second crate depending on the first, `Arc`, `RwLock` (D2).
+  Commit: `feat(storage): add in-memory ExerciseRepository`
+- [ ] **10. `crates/mcp` with two tools** — Concept: `serde` DTOs, mapping DTO → domain at the edge, `tokio`, macros (D6).
+  Tools: `add_exercise`, `list_exercises`. Domain errors become MCP tool errors with a readable message.
+  Commit: `feat(mcp): expose add_exercise and list_exercises`
+- [ ] **11. `crates/server` binary** — Concept: binary crates, `#[tokio::main]`, composition root, stdio transport (D7).
+  Commit: `feat(server): wire training, storage and mcp over stdio`
+- [ ] **12. End-to-end check** — Concept: integration tests in `tests/`.
+  An integration test that starts the MCP server in-process, calls `add_exercise`, then `list_exercises`. Then by hand: register the binary in Claude Code (`claude mcp add`) and add "Deadlift".
+  Commit: `test(mcp): add end-to-end test for the exercise pool`
+
+### Afterwards (not part of this plan)
+
+- Plan workouts from the pool: `Workout` with `scheduled_on` (calendar date) and sets of `ExerciseId`, `Reps`, `Option<Weight>` (grams). Needs a time crate (`jiff`, `time` or `chrono`).
+- SQLite adapter in `storage` (persistence across restarts).
+- Streamable HTTP transport with a bearer token for remote agents.
+- REST/JSON adapter in `api`.
+- Exercise attributes (category, muscle groups, equipment), renaming and deleting exercises.

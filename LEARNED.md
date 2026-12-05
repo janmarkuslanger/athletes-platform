@@ -1,0 +1,54 @@
+# Learned
+
+Rust concepts and features the maintainer has already learned in this project. Claude explains a concept only if it is not listed here; once explained, it is added below.
+
+Format: one entry per concept, newest at the bottom.
+
+```md
+## <Concept>
+- Learned in: step <n> of PLAN.md (<short context>)
+- Summary: <one or two sentences in the maintainer's terms>
+- Example: `<file path or tiny snippet>`
+```
+
+<!-- Entries start below this line. -->
+
+## Cargo and crates
+- Learned in: step 1 of PLAN.md (creating `crates/training`)
+- Summary: Cargo is Rust's build tool and package manager. A crate is the unit the compiler builds: a library (code for other crates, entry `src/lib.rs`) or a binary (a runnable program, entry `src/main.rs`).
+- Example: `cargo new --lib crates/training`
+
+## Manifest (`Cargo.toml`) and TOML
+- Learned in: step 1 of PLAN.md (reading the generated `crates/training/Cargo.toml`)
+- Summary: `Cargo.toml` describes a crate: `[package]` holds name, version and edition, `[dependencies]` the external crates. TOML has `[sections]` and `key = value` entries; `3` is a number, `"3"` a string. The edition selects the language rules for a crate, not a compiler version.
+- Example: `crates/training/Cargo.toml`
+
+## Cargo workspace
+- Learned in: step 1 of PLAN.md (root `Cargo.toml`)
+- Summary: A root `Cargo.toml` with `[workspace]` and no `[package]` (a virtual workspace) groups several crates; cargo commands in the root run for all of them and share one `target/`. `members` lists paths relative to the root; `resolver = "3"` must be set explicitly because a virtual workspace has no edition. Cargo has no command to create the workspace, but `cargo new` adds new crates to `members`.
+- Example: `Cargo.toml`
+
+## Lockfile (`Cargo.lock`)
+- Learned in: step 1 of PLAN.md (first `cargo build`)
+- Summary: Cargo writes the exact version of every dependency it used into `Cargo.lock`, so every machine builds the same thing. It is generated, never edited by hand, and committed to the repo.
+- Example: `Cargo.lock`
+
+## Functions
+- Learned in: step 1 of PLAN.md (`multiply` in `crates/training/src/lib.rs`)
+- Summary: `fn name(param: Type) -> ReturnType { ... }`; parameter and return types are always written out, names are `snake_case`. Integer types: `u64` (unsigned, 64 bit), `i32` (signed) and so on. `pub` makes the function callable from outside.
+- Example: `pub fn multiply(left: u64, right: u64) -> u64 { left * right }`
+
+## Expressions and statements
+- Learned in: step 1 of PLAN.md (semicolon experiment in `multiply`)
+- Summary: An expression produces a value; a `;` turns it into a statement and discards the value. A block's value is its last expression without `;`, otherwise `()` ("unit", no value). That is how functions return without `return`.
+- Example: `left * right` returns a `u64`; `left * right;` makes the body `()` → error E0308
+
+## Test functions and `assert_eq!`
+- Learned in: step 1 of PLAN.md (test for `multiply`)
+- Summary: A test is a normal function without parameters, marked with the attribute `#[test]`; `cargo test` runs it. `assert_eq!(actual, expected)` fails the test and prints both values if they differ; the `!` marks a macro. Test names describe the behavior, and test values are chosen so that a wrong implementation gives a different result. A test must not share the name of the function it tests, or it shadows it.
+- Example: `crates/training/src/lib.rs`, test `check_multiply`
+
+## Variables with `let`
+- Learned in: step 1 of PLAN.md (test for `multiply`)
+- Summary: `let name = value;` binds a value to a variable. The type is inferred by the compiler when it is clear from the value.
+- Example: `let result = multiply(3, 4);`
