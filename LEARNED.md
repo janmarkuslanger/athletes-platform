@@ -42,3 +42,13 @@ Format: one entry per concept, newest at the bottom.
 - Learned in: step 1 of PLAN.md (semicolon experiment in `multiply`)
 - Summary: An expression produces a value; a `;` turns it into a statement and discards the value. A block's value is its last expression without `;`, otherwise `()` ("unit", no value). That is how functions return without `return`.
 - Example: `left * right` returns a `u64`; `left * right;` makes the body `()` → error E0308
+
+## Test functions and `assert_eq!`
+- Learned in: step 1 of PLAN.md (test for `multiply`)
+- Summary: A test is a normal function without parameters, marked with the attribute `#[test]`; `cargo test` runs it. `assert_eq!(actual, expected)` fails the test and prints both values if they differ; the `!` marks a macro. Test names describe the behavior, and test values are chosen so that a wrong implementation gives a different result. A test must not share the name of the function it tests, or it shadows it.
+- Example: `crates/training/src/lib.rs`, test `check_multiply`
+
+## Variables with `let`
+- Learned in: step 1 of PLAN.md (test for `multiply`)
+- Summary: `let name = value;` binds a value to a variable. The type is inferred by the compiler when it is clear from the value.
+- Example: `let result = multiply(3, 4);`
