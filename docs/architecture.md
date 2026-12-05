@@ -53,7 +53,7 @@ How the code changes for typical extensions:
 | Units | Stored canonically: weight in grams as an integer, timestamps in UTC | Conversion (kg/lbs, time zones) happens only at the adapter edges; avoids rounding drift. |
 | Async | Domain logic is synchronous; ports and adapters are async | Domain rules stay pure functions and are trivial to test. |
 | Deployment | A single binary configured through environment variables | The same artifact runs on a VPS, in Docker or locally. |
-| Unit tests | In the same file as the code, in a `#[cfg(test)] mod tests` with `use super::*;`. Integration tests that use a crate only through its public API live in that crate's `tests/` directory. | Rust convention. As a child module, `tests` can reach private items; `#[cfg(test)]` keeps it out of the normal build. |
+| Unit tests | Unit tests live in the same file as the code they test | Rust convention; tests stay next to the code they cover. |
 | Web framework | axum (to confirm) | Most widely used async Rust web framework, maintained by the tokio team. |
 
 Changing a decision means updating this table and every document or code site that relies on the old one.
