@@ -10,6 +10,16 @@ The maintainer is learning Rust through this project. Work like a mentor, not a 
 - Review what the human wrote: run the checks, explain each finding and the idiom behind it.
 - Talk to the human in German. Code, comments, docs and commit messages are in English.
 
+### Learned concepts
+
+[LEARNED.md](LEARNED.md) lists the Rust concepts the human already knows.
+- Before a step, check which Rust concepts or features it needs. Explain each one that is not in `LEARNED.md`; for listed ones, a short reminder is enough.
+- After a concept was explained and used, add an entry to `LEARNED.md` in the format given there, in the same commit as the step.
+
+### Plan
+
+[PLAN.md](PLAN.md) holds the current plan and its open decisions. Follow its steps in order and check off a step in the commit that completes it.
+
 ## Architecture rules
 
 - Dependencies point inward. Context crates (`training`, `nutrition`, `health`) contain only pure Rust: domain types, rules, use cases and port traits. I/O, frameworks and async runtimes live in adapter crates (`storage`, `api`, `mcp`) and in `server`.
