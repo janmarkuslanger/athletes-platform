@@ -27,3 +27,8 @@ Format: one entry per concept, newest at the bottom.
 - Learned in: step 1 of PLAN.md (root `Cargo.toml`)
 - Summary: A root `Cargo.toml` with `[workspace]` and no `[package]` (a virtual workspace) groups several crates; cargo commands in the root run for all of them and share one `target/`. `members` lists paths relative to the root; `resolver = "3"` must be set explicitly because a virtual workspace has no edition. Cargo has no command to create the workspace, but `cargo new` adds new crates to `members`.
 - Example: `Cargo.toml`
+
+## Lockfile (`Cargo.lock`)
+- Learned in: step 1 of PLAN.md (first `cargo build`)
+- Summary: Cargo writes the exact version of every dependency it used into `Cargo.lock`, so every machine builds the same thing. It is generated, never edited by hand, and committed to the repo.
+- Example: `Cargo.lock`
