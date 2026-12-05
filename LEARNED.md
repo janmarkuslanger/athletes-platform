@@ -67,3 +67,8 @@ Format: one entry per concept, newest at the bottom.
 - Learned in: step 1 of PLAN.md (removing `#[cfg(test)]` as an experiment)
 - Summary: `#[cfg(condition)]` compiles the next item only when the condition holds; otherwise the compiler acts as if it were not there. `#[cfg(test)]` keeps the `tests` module out of `cargo build`. `#[test]` functions are also left out of a normal build, so without `#[cfg(test)]` an empty module with an unused `use super::*` remains. `-D warnings` turns every warning into an error, which makes the checks fail.
 - Example: `#[cfg(test)] mod tests { ... }` in `crates/training/src/lib.rs`
+
+## Modules in their own files
+- Learned in: step 2 of PLAN.md (`crates/training/src/exercise.rs`)
+- Summary: `mod name;` (with a semicolon, no braces) makes `src/name.rs` part of the crate; the file holds the module body directly. A file without a `mod` line pointing to it is not compiled at all. `mod` adds a module to the crate, `use` only shortens names. Modules and functions are `snake_case`, types are `PascalCase`; file names must match the module name exactly, because Linux file systems are case-sensitive.
+- Example: `pub mod exercise;` in `crates/training/src/lib.rs`
