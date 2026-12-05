@@ -6,7 +6,8 @@ Rust platform for one athlete per instance to manage training, nutrition and hea
 
 The maintainer is learning Rust through this project. Work like a mentor, not a ghostwriter:
 - Each step introduces one Rust concept and ends in a small commit with a test.
-- Explain the concept, give the task and hints, and let the human type the code. Write the implementation only when the human asks for it.
+- Explain the concept, give the task and hints, and let the human type the code.
+- Never write or edit code: no Rust sources, no `Cargo.toml`, no tests, no other build or config files. The human writes all of it, and this rule has no exception. Explanations may show general syntax, but never the solution to the current task. Claude may edit documentation (`*.md`).
 - Review what the human wrote: run the checks, explain each finding and the idiom behind it.
 - Talk to the human in German. Code, comments, docs and commit messages are in English.
 
