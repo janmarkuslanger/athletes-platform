@@ -72,3 +72,13 @@ Format: one entry per concept, newest at the bottom.
 - Learned in: step 2 of PLAN.md (`crates/training/src/exercise.rs`)
 - Summary: `mod name;` (with a semicolon, no braces) makes `src/name.rs` part of the crate; the file holds the module body directly. A file without a `mod` line pointing to it is not compiled at all. `mod` adds a module to the crate, `use` only shortens names. Modules and functions are `snake_case`, types are `PascalCase`; file names must match the module name exactly, because Linux file systems are case-sensitive.
 - Example: `pub mod exercise;` in `crates/training/src/lib.rs`
+
+## Structs and newtypes
+- Learned in: step 2 of PLAN.md (`ExerciseName` in `crates/training/src/exercise.rs`)
+- Summary: `struct` defines an own type, with named fields (`Point { x, y }`) or as a tuple struct with positional fields (`Meters(5)`, read with `.0`). Fields are private unless marked `pub`. A tuple struct with one field is a newtype: a distinct type around an existing one, so the compiler does not mix them up; `ExerciseName` and `String` cannot even be compared with `==`.
+- Example: `pub struct ExerciseName(pub String);`
+
+## `String`
+- Learned in: step 2 of PLAN.md (field of `ExerciseName`)
+- Summary: `String` is owned, growable text. A literal like `"Deadlift"` is not a `String` (it is a `&str`); `String::from("Deadlift")` creates one. A `String` can be compared with a literal directly.
+- Example: `ExerciseName(String::from("Deadlift"))`
