@@ -24,7 +24,6 @@ agent ──MCP (stdio)──▶ mcp ──▶ training use cases ──▶ Exer
 
 | # | Question | Proposal | Trade-off | Needed in step |
 |---|---|---|---|---|
-| D1 | `docs/architecture.md` says "REST first, MCP later". This plan does MCP first. | Swap the order: MCP first, REST later. Update the decisions table. | MCP is the main use case (agents); REST is not needed to prove the skeleton. | before step 10 |
 | D2 | Storage for the skeleton | In-memory adapter first, SQLite as the next milestone | Fewer new concepts at once; data is lost on restart until SQLite lands. | step 9 |
 | D3 | ID crate | `uuid` with the `v7` feature | Already decided (UUIDv7); only the crate is new. | step 3 |
 | D5 | Error types | Hand-written `Display` + `std::error::Error` first, maybe `thiserror` later | Hand-written teaches the traits; `thiserror` removes boilerplate. | step 5 |
@@ -32,6 +31,7 @@ agent ──MCP (stdio)──▶ mcp ──▶ training use cases ──▶ Exer
 | D7 | MCP transport | stdio first (local, no auth); Streamable HTTP + bearer token later | stdio is the simplest to wire and to test from an MCP client. | step 11 |
 
 Decided:
+- MCP is the only interface in this plan; the REST/JSON adapter is out of scope (see "Afterwards").
 - Actual vs. planned values are not recorded, and weights are not filled in after a workout. A weight is either known when planning or left empty (built up during the session).
 
 ## Domain model (first version)
@@ -75,7 +75,7 @@ Deliberately left out for now: categories, muscle groups, equipment, renaming an
 
 - [ ] **9. `crates/storage` with an in-memory adapter** — Concept: a second crate depending on the first, `Arc`, `RwLock` (D2).
   Commit: `feat(storage): add in-memory ExerciseRepository`
-- [ ] **10. `crates/mcp` with two tools** — Concept: `serde` DTOs, mapping DTO → domain at the edge, `tokio`, macros (D1, D6).
+- [ ] **10. `crates/mcp` with two tools** — Concept: `serde` DTOs, mapping DTO → domain at the edge, `tokio`, macros (D6).
   Tools: `add_exercise`, `list_exercises`. Domain errors become MCP tool errors with a readable message.
   Commit: `feat(mcp): expose add_exercise and list_exercises`
 - [ ] **11. `crates/server` binary** — Concept: binary crates, `#[tokio::main]`, composition root, stdio transport (D7).
