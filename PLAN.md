@@ -2,7 +2,9 @@
 
 Goal: the smallest possible strength-training feature that an agent can use end to end through MCP: an exercise pool. The agent can add an exercise (for example "Deadlift") and list all exercises.
 
-Planning workouts comes next and builds on this pool: a planned workout only picks exercises from it.
+Planning workouts comes next and builds on this pool:
+- A workout references exercises by `ExerciseId`, never by a copy of the name.
+- The pool is the set of exercises an agent may choose from when it generates a workout. It is not a separate aggregate; it is simply all stored exercises (the `ExerciseRepository`).
 
 ```
 agent ──MCP (stdio)──▶ mcp ──▶ training use cases ──▶ ExerciseRepository port
