@@ -16,7 +16,7 @@ agent ──MCP (stdio)──▶ mcp ──▶ training use cases ──▶ Exer
 ## Working agreement
 
 - The human writes all code. Claude gives one step at a time: the Rust concept, the task, hints, and then reviews.
-- Each step ends in one small commit with at least one test, and passes the checks from `AGENTS.md`:
+- Claude commits every successful micro-step. A step is complete once it has at least one test and passes the checks from `AGENTS.md`:
   `cargo fmt --check`, `cargo clippy --all-targets -- -D warnings`, `cargo test`.
 - Check off a step here in the same commit that completes it.
 
