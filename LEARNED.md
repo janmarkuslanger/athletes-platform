@@ -62,3 +62,8 @@ Format: one entry per concept, newest at the bottom.
 - Learned in: step 1 of PLAN.md (extra blank lines in `lib.rs`)
 - Summary: rustfmt is Rust's official formatter. `cargo fmt` rewrites all `.rs` files in the standard style; `cargo fmt --check` only reports differences as a diff. Run `cargo fmt` and `cargo test` before calling a step done.
 - Example: `cargo fmt`
+
+## Conditional compilation with `#[cfg(test)]`
+- Learned in: step 1 of PLAN.md (removing `#[cfg(test)]` as an experiment)
+- Summary: `#[cfg(condition)]` compiles the next item only when the condition holds; otherwise the compiler acts as if it were not there. `#[cfg(test)]` keeps the `tests` module out of `cargo build`. `#[test]` functions are also left out of a normal build, so without `#[cfg(test)]` an empty module with an unused `use super::*` remains. `-D warnings` turns every warning into an error, which makes the checks fail.
+- Example: `#[cfg(test)] mod tests { ... }` in `crates/training/src/lib.rs`

@@ -47,7 +47,7 @@ Deliberately left out for now: categories, muscle groups, equipment, renaming an
 
 ### Milestone 1: domain in `crates/training` (pure Rust)
 
-- [ ] **1. Workspace and first crate** — Concept: Cargo workspaces, library crates, modules, `#[cfg(test)]`.
+- [x] **1. Workspace and first crate** — Concept: Cargo workspaces, library crates, modules, `#[cfg(test)]`.
   Root `Cargo.toml` as a workspace, `crates/training` as a library with one trivial test.
   Commit: `chore: set up cargo workspace with training crate`
 - [ ] **2. `ExerciseName`** — Concept: newtypes, `String` vs `&str`, ownership, `Result` and a first error enum.
