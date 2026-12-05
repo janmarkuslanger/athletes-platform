@@ -12,3 +12,18 @@ Format: one entry per concept, newest at the bottom.
 ```
 
 <!-- Entries start below this line. -->
+
+## Cargo and crates
+- Learned in: step 1 of PLAN.md (creating `crates/training`)
+- Summary: Cargo is Rust's build tool and package manager. A crate is the unit the compiler builds: a library (code for other crates, entry `src/lib.rs`) or a binary (a runnable program, entry `src/main.rs`).
+- Example: `cargo new --lib crates/training`
+
+## Manifest (`Cargo.toml`) and TOML
+- Learned in: step 1 of PLAN.md (reading the generated `crates/training/Cargo.toml`)
+- Summary: `Cargo.toml` describes a crate: `[package]` holds name, version and edition, `[dependencies]` the external crates. TOML has `[sections]` and `key = value` entries; `3` is a number, `"3"` a string. The edition selects the language rules for a crate, not a compiler version.
+- Example: `crates/training/Cargo.toml`
+
+## Cargo workspace
+- Learned in: step 1 of PLAN.md (root `Cargo.toml`)
+- Summary: A root `Cargo.toml` with `[workspace]` and no `[package]` (a virtual workspace) groups several crates; cargo commands in the root run for all of them and share one `target/`. `members` lists paths relative to the root; `resolver = "3"` must be set explicitly because a virtual workspace has no edition. Cargo has no command to create the workspace, but `cargo new` adds new crates to `members`.
+- Example: `Cargo.toml`
