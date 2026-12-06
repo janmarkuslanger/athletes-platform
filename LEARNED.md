@@ -137,3 +137,8 @@ Format: one entry per concept, newest at the bottom.
 - Learned in: step 2 of PLAN.md (`ExerciseName::MAX_LENGTH`)
 - Summary: `const NAME: Type = value;` gives a fixed value a name instead of a magic number. Constants are `SCREAMING_SNAKE_CASE`, always need a type and never change. Placed in an `impl` block they are associated constants: `Self::MAX_LENGTH` inside, `ExerciseName::MAX_LENGTH` outside. Tests derive boundary values from the constant (`MAX_LENGTH + 1`), so they follow a changed limit.
 - Example: `impl ExerciseName { pub const MAX_LENGTH: usize = 100; }`
+
+## `&str` parameters
+- Learned in: step 2 of PLAN.md (`ExerciseName::new(name: &str)`)
+- Summary: A function that only reads text takes `&str`. A literal is already a `&str` and is passed directly; a `String` is lent with `&` (`&my_string`), which Rust turns into a `&str`. Function arguments are never borrowed automatically, so the call site shows whether a value is moved or lent. References are `Copy`: passing one copies the reference, never the text.
+- Example: `ExerciseName::new("Deadlift")`, `ExerciseName::new(&"A".repeat(101))`
