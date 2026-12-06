@@ -51,7 +51,7 @@ Deliberately left out for now: categories, muscle groups, equipment, renaming an
   Root `Cargo.toml` as a workspace, `crates/training` as a library with one trivial test.
   Commit: `chore: set up cargo workspace with training crate`
 - [ ] **2. `ExerciseName`** — Concept: newtypes, `String` vs `&str`, ownership, `Result` and a first error enum.
-  `ExerciseName::new(impl Into<String>) -> Result<ExerciseName, ExerciseNameError>`; tests for empty, whitespace only, trimming, too long.
+  `ExerciseName::new(&str) -> Result<ExerciseName, ExerciseNameError>`; tests for empty, whitespace only, trimming, too long.
   Commit: `feat(training): add validated ExerciseName`
 - [ ] **3. `ExerciseId`** — Concept: external crates and features (D3), `derive` (`Debug`, `Clone`, `Copy`, `PartialEq`, `Eq`, `Hash`), `Display`.
   Commit: `feat(training): add ExerciseId based on UUIDv7`
