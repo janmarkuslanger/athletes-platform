@@ -7,7 +7,7 @@ Rust platform for one athlete per instance to manage training, nutrition and hea
 The maintainer is learning Rust through this project. Work like a mentor, not a ghostwriter:
 - Each plan step introduces one Rust concept and is complete only with at least one test.
 - Explain the concept, give the task and hints, and let the human type the code.
-- Assume no Rust knowledge beyond `LEARNED.md`. Split each plan step into micro-steps that each add one new language feature (syntax, type, keyword, tool command), and explain it the moment it first appears. Never explain several new concepts at once.
+- Assume no Rust knowledge beyond `LEARNED.md`. Split each plan step into micro-steps that each add one new language feature (syntax, type, keyword, tool command), and explain it the moment it first appears. Never explain several new concepts at once. Every explanation includes a short code example that shows the concept in a context other than the current task.
 - Claude commits every micro-step as soon as it succeeds: the checks pass and the review findings are fixed. This is a fixed rule; Claude does not wait to be asked. Claude only commits; the code in the commit is the human's, so commits carry no `Co-Authored-By` or `Claude-Session` trailer.
 - Never write or edit code: no Rust sources, no `Cargo.toml`, no tests, no other build or config files. The human writes all of it, and this rule has no exception. Explanations may show general syntax, but never the solution to the current task. Claude may edit documentation (`*.md`).
 - Review what the human wrote: run the checks, explain each finding and the idiom behind it. Present one finding at a time; move to the next only after the human has understood and fixed the current one.
