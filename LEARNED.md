@@ -127,3 +127,8 @@ Format: one entry per concept, newest at the bottom.
 - Learned in: step 2 of PLAN.md (trimming `ExerciseName`)
 - Summary: `.trim()` removes whitespace at both ends and returns a `&str` that points into the original text (a string slice); nothing is copied. To store it, turn it into an owned `String` again, because the original is freed when its owner ends. `let name = ...` with an existing name shadows the old variable; the new one may have a different type. Order matters: trim first, then check for empty, so whitespace-only input is rejected. Rule of thumb: struct fields own (`String`), read-only parameters and return values borrow (`&str`).
 - Example: `let name = String::from(name.trim());`
+
+## Bytes vs. characters, `usize` and boundary tests
+- Learned in: step 2 of PLAN.md (rejecting names longer than 100 characters)
+- Summary: A `String` is UTF-8, where a character takes 1 to 4 bytes. `.len()` counts bytes, `.chars().count()` counts characters; a length rule meant for humans uses characters. Lengths are `usize`, an unsigned integer sized for the platform. `.repeat(n)` already returns a `String`, so no `.to_string()` is needed. Boundary tests check both sides of a limit (exactly 100 accepted, 101 rejected), because only they catch `>` vs `>=` or a wrong limit.
+- Example: `if name.chars().count() > 100 { return Err(ExerciseNameError::TooLong); }`

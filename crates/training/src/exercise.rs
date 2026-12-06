@@ -14,6 +14,10 @@ impl ExerciseName {
             return Err(ExerciseNameError::Empty);
         }
 
+        if name.chars().count() > 100 {
+            return Err(ExerciseNameError::TooLong);
+        }
+
         Ok(Self(name))
     }
 
@@ -30,12 +34,15 @@ mod tests {
     fn accept_name() {
         let exercise_name = ExerciseName::new("Deadlift".to_string());
         assert_eq!(exercise_name.unwrap().as_str(), "Deadlift");
+
+        let exercise_name = ExerciseName::new("A".repeat(100));
+        assert_eq!(exercise_name.unwrap().as_str(), "A".repeat(100));
     }
 
     #[test]
     fn trim_name_with_whitespace() {
-        let exercise_name = ExerciseName::new("  Lindlar ".to_string());
-        assert_eq!(exercise_name.unwrap().as_str(), "Lindlar");
+        let exercise_name = ExerciseName::new("  Backsquat ".to_string());
+        assert_eq!(exercise_name.unwrap().as_str(), "Backsquat");
     }
 
     #[test]
@@ -47,6 +54,12 @@ mod tests {
     #[test]
     fn reject_name_with_only_whitespace() {
         let exercise_name = ExerciseName::new("         ".to_string());
+        assert!(exercise_name.is_err());
+    }
+
+    #[test]
+    fn reject_too_long_name() {
+        let exercise_name = ExerciseName::new("A".repeat(101));
         assert!(exercise_name.is_err());
     }
 }
