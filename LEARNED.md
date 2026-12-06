@@ -122,3 +122,8 @@ Format: one entry per concept, newest at the bottom.
 - Learned in: step 2 of PLAN.md (rejecting an empty `ExerciseName`)
 - Summary: `if condition { ... }` runs the block only when the condition, a `bool`, is true; no parentheses are needed. `return value;` ends the function immediately. Guards reject invalid cases first with an early `return`; what remains is the valid case. `.is_empty()` checks a `String`, `.is_ok()` / `.is_err()` check a `Result`, and `assert!(condition)` fails a test when the condition is false. Test names describe the expected behavior, such as `reject_empty_name`.
 - Example: `if name.is_empty() { return Err(ExerciseNameError::Empty); }`
+
+## `.trim()`, string slices and shadowing
+- Learned in: step 2 of PLAN.md (trimming `ExerciseName`)
+- Summary: `.trim()` removes whitespace at both ends and returns a `&str` that points into the original text (a string slice); nothing is copied. To store it, turn it into an owned `String` again, because the original is freed when its owner ends. `let name = ...` with an existing name shadows the old variable; the new one may have a different type. Order matters: trim first, then check for empty, so whitespace-only input is rejected. Rule of thumb: struct fields own (`String`), read-only parameters and return values borrow (`&str`).
+- Example: `let name = String::from(name.trim());`
