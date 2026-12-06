@@ -88,9 +88,9 @@ Format: one entry per concept, newest at the bottom.
 - Summary: Functions that belong to a type go into an `impl Type { ... }` block. Inside it, `Self` is the type itself. A function without `self` is an associated function, called as `Type::function()`; the constructor is named `new` by convention. A private field means only code in the same module (including its `tests` child module) can build the value directly.
 - Example: `impl ExerciseName { pub fn new(name: String) -> Self { Self(name) } }`
 
-## Ownership, references and `&str`
+## References and `&str`
 - Learned in: step 2 of PLAN.md (`ExerciseName::as_str`)
-- Summary: Every value has one owner. Passing a `String` without `&` moves it: the caller cannot use it afterwards. Small `Copy` types like `u64` are copied instead. `&value` borrows: the callee may read but not keep or change it, and the reference cannot outlive the value. `&str` is borrowed text; a literal is a `&str`, and `&string` turns into `&str` automatically. In `&self.0`, the field access binds first, so the reference points to the field.
+- Summary: `&value` borrows: the callee may read but not keep or change it, and the reference cannot outlive the value. `&str` is borrowed text; a literal is a `&str`, and `&string` turns into `&str` automatically. In `&self.0`, the field access binds first, so the reference points to the field.
 - Example: `pub fn as_str(&self) -> &str { &self.0 }`
 
 ## Methods with `&self`
