@@ -7,6 +7,8 @@ pub enum ExerciseNameError {
 pub struct ExerciseName(String);
 
 impl ExerciseName {
+    pub const MAX_LENGTH: usize = 100;
+
     pub fn new(name: String) -> Result<Self, ExerciseNameError> {
         let name = String::from(name.trim());
 
@@ -14,7 +16,7 @@ impl ExerciseName {
             return Err(ExerciseNameError::Empty);
         }
 
-        if name.chars().count() > 100 {
+        if name.chars().count() > Self::MAX_LENGTH {
             return Err(ExerciseNameError::TooLong);
         }
 
@@ -35,8 +37,11 @@ mod tests {
         let exercise_name = ExerciseName::new("Deadlift".to_string());
         assert_eq!(exercise_name.unwrap().as_str(), "Deadlift");
 
-        let exercise_name = ExerciseName::new("A".repeat(100));
-        assert_eq!(exercise_name.unwrap().as_str(), "A".repeat(100));
+        let exercise_name = ExerciseName::new("A".repeat(ExerciseName::MAX_LENGTH));
+        assert_eq!(
+            exercise_name.unwrap().as_str(),
+            "A".repeat(ExerciseName::MAX_LENGTH)
+        );
     }
 
     #[test]
@@ -59,7 +64,7 @@ mod tests {
 
     #[test]
     fn reject_too_long_name() {
-        let exercise_name = ExerciseName::new("A".repeat(101));
+        let exercise_name = ExerciseName::new("A".repeat(ExerciseName::MAX_LENGTH + 1));
         assert!(exercise_name.is_err());
     }
 }

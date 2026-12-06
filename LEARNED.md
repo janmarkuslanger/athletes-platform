@@ -132,3 +132,8 @@ Format: one entry per concept, newest at the bottom.
 - Learned in: step 2 of PLAN.md (rejecting names longer than 100 characters)
 - Summary: A `String` is UTF-8, where a character takes 1 to 4 bytes. `.len()` counts bytes, `.chars().count()` counts characters; a length rule meant for humans uses characters. Lengths are `usize`, an unsigned integer sized for the platform. `.repeat(n)` already returns a `String`, so no `.to_string()` is needed. Boundary tests check both sides of a limit (exactly 100 accepted, 101 rejected), because only they catch `>` vs `>=` or a wrong limit.
 - Example: `if name.chars().count() > 100 { return Err(ExerciseNameError::TooLong); }`
+
+## Constants with `const`
+- Learned in: step 2 of PLAN.md (`ExerciseName::MAX_LENGTH`)
+- Summary: `const NAME: Type = value;` gives a fixed value a name instead of a magic number. Constants are `SCREAMING_SNAKE_CASE`, always need a type and never change. Placed in an `impl` block they are associated constants: `Self::MAX_LENGTH` inside, `ExerciseName::MAX_LENGTH` outside. Tests derive boundary values from the constant (`MAX_LENGTH + 1`), so they follow a changed limit.
+- Example: `impl ExerciseName { pub const MAX_LENGTH: usize = 100; }`
