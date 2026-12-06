@@ -1,3 +1,8 @@
+pub enum ExerciseNameError {
+    Empty,
+    TooLong,
+}
+
 pub struct ExerciseName(String);
 
 impl ExerciseName {

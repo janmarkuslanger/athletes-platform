@@ -97,3 +97,8 @@ Format: one entry per concept, newest at the bottom.
 - Learned in: step 2 of PLAN.md (`ExerciseName::as_str`)
 - Summary: A method is a function in an `impl` block whose first parameter is `self`; it is called with a dot: `name.as_str()`. `&self` borrows the value, so the method only reads it. Tests use the public methods, not private fields, so they test behavior instead of storage.
 - Example: `exercise_name.as_str()`
+
+## Enums
+- Learned in: step 2 of PLAN.md (`ExerciseNameError`)
+- Summary: An `enum` is a type whose value is exactly one of a fixed set of variants, written as `Type::Variant`. Type and variants are `PascalCase`; variants of a `pub enum` are public. An enum suits errors well: each variant is one reason for the failure. Multi-line lists end with a trailing comma.
+- Example: `pub enum ExerciseNameError { Empty, TooLong, }`
