@@ -95,5 +95,5 @@ Format: one entry per concept, newest at the bottom.
 
 ## Methods with `&self`
 - Learned in: step 2 of PLAN.md (`ExerciseName::as_str`)
-- Summary: A method is a function in an `impl` block whose first parameter is `self`; it is called with a dot: `name.as_str()`. `&self` borrows the value, so the method can read it but not move fields out of it. Tests use the public methods, not private fields, so they test behavior instead of storage.
+- Summary: A method is a function in an `impl` block whose first parameter is `self`; it is called with a dot: `name.as_str()`. `&self` borrows the value, so the method only reads it. Tests use the public methods, not private fields, so they test behavior instead of storage.
 - Example: `exercise_name.as_str()`
