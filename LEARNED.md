@@ -107,3 +107,13 @@ Format: one entry per concept, newest at the bottom.
 - Learned in: step 2 of PLAN.md (passing a `String` to `ExerciseName::new` in the test)
 - Summary: Every value has exactly one owner and is freed when the owner goes out of scope. Assigning a `String` or passing it to a function moves it: the old variable cannot be used afterwards (error E0382, "borrow of moved value"). Small types like `u64` and references are `Copy` and are copied instead. Ways out: `.clone()` makes a full, costly copy; borrowing with `&` lends without moving. `new(name: String)` takes ownership because `ExerciseName` stores the `String`.
 - Example: `let text = "Deadlift".to_string(); ExerciseName::new(text);` makes `text` unusable afterwards
+
+## `Result`, `Ok`, `Err` and `.unwrap()`
+- Learned in: step 2 of PLAN.md (`ExerciseName::new` returns a `Result`)
+- Summary: A function that can fail says so in its return type `Result<T, E>`: `T` on success, `E` on failure. `Result` is a generic enum from the standard library with the variants `Ok(T)` and `Err(E)`; enum variants can carry a value. `Ok` and `Err` come from the prelude, so no `Result::` prefix is needed. A plain value is not a `Result`, it must be wrapped: `Ok(value)`. `.unwrap()` takes the value out of `Ok` and panics on `Err`, which is fine in tests.
+- Example: `pub fn new(name: String) -> Result<Self, ExerciseNameError> { Ok(Self(name)) }`
+
+## `#[derive(Debug)]`
+- Learned in: step 2 of PLAN.md (`.unwrap()` needs to print `ExerciseNameError`)
+- Summary: A trait is a capability a type can have; `Debug` is the capability to be printed for debugging. `#[derive(Debug)]` above a type makes the compiler implement it automatically. `.unwrap()` requires the error type to be `Debug`, because it prints the error when it panics.
+- Example: `#[derive(Debug)] pub enum ExerciseNameError { ... }`
