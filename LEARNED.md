@@ -102,3 +102,8 @@ Format: one entry per concept, newest at the bottom.
 - Learned in: step 2 of PLAN.md (`ExerciseNameError`)
 - Summary: An `enum` is a type whose value is exactly one of a fixed set of variants, written as `Type::Variant`. Type and variants are `PascalCase`; variants of a `pub enum` are public. An enum suits errors well: each variant is one reason for the failure. Multi-line lists end with a trailing comma.
 - Example: `pub enum ExerciseNameError { Empty, TooLong, }`
+
+## Ownership and move
+- Learned in: step 2 of PLAN.md (passing a `String` to `ExerciseName::new` in the test)
+- Summary: Every value has exactly one owner and is freed when the owner goes out of scope. Assigning a `String` or passing it to a function moves it: the old variable cannot be used afterwards (error E0382, "borrow of moved value"). Small types like `u64` and references are `Copy` and are copied instead. Ways out: `.clone()` makes a full, costly copy; borrowing with `&` lends without moving. `new(name: String)` takes ownership because `ExerciseName` stores the `String`.
+- Example: `let text = "Deadlift".to_string(); ExerciseName::new(text);` makes `text` unusable afterwards
