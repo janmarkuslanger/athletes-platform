@@ -8,6 +8,9 @@ pub struct ExerciseName(String);
 
 impl ExerciseName {
     pub fn new(name: String) -> Result<Self, ExerciseNameError> {
+        if name.is_empty() {
+            return Err(ExerciseNameError::Empty);
+        }
         Ok(Self(name))
     }
 
@@ -21,8 +24,14 @@ mod tests {
     use super::*;
 
     #[test]
-    fn check_exercise_name_correctness() {
+    fn accept_name() {
         let exercise_name = ExerciseName::new("Deadlift".to_string());
         assert_eq!(exercise_name.unwrap().as_str(), "Deadlift");
+    }
+
+    #[test]
+    fn reject_empty_name() {
+        let exercise_name = ExerciseName::new("".to_string());
+        assert!(exercise_name.is_err());
     }
 }

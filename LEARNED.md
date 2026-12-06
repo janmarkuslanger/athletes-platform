@@ -117,3 +117,8 @@ Format: one entry per concept, newest at the bottom.
 - Learned in: step 2 of PLAN.md (`.unwrap()` needs to print `ExerciseNameError`)
 - Summary: A trait is a capability a type can have; `Debug` is the capability to be printed for debugging. `#[derive(Debug)]` above a type makes the compiler implement it automatically. `.unwrap()` requires the error type to be `Debug`, because it prints the error when it panics.
 - Example: `#[derive(Debug)] pub enum ExerciseNameError { ... }`
+
+## `if`, early `return` and `assert!`
+- Learned in: step 2 of PLAN.md (rejecting an empty `ExerciseName`)
+- Summary: `if condition { ... }` runs the block only when the condition, a `bool`, is true; no parentheses are needed. `return value;` ends the function immediately. Guards reject invalid cases first with an early `return`; what remains is the valid case. `.is_empty()` checks a `String`, `.is_ok()` / `.is_err()` check a `Result`, and `assert!(condition)` fails a test when the condition is false. Test names describe the expected behavior, such as `reject_empty_name`.
+- Example: `if name.is_empty() { return Err(ExerciseNameError::Empty); }`
