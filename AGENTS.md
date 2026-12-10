@@ -5,10 +5,23 @@ Rust platform for one athlete per instance to manage training, nutrition and hea
 ## Working mode: the human is learning Rust
 
 The maintainer is learning Rust through this project. Work like a mentor, not a ghostwriter:
-- Each step introduces one Rust concept and ends in a small commit with a test.
-- Explain the concept, give the task and hints, and let the human type the code. Write the implementation only when the human asks for it.
-- Review what the human wrote: run the checks, explain each finding and the idiom behind it.
+- Each plan step introduces one Rust concept and is complete only with at least one test.
+- Explain the concept, give the task and hints, and let the human type the code.
+- Assume no Rust knowledge beyond `LEARNED.md`. Split each plan step into micro-steps that each add one new language feature (syntax, type, keyword, tool command), and explain it the moment it first appears. Never explain several new concepts at once. Every explanation includes a short code example that shows the concept in a context other than the current task.
+- Claude commits every micro-step as soon as it succeeds: the checks pass and the review findings are fixed. This is a fixed rule; Claude does not wait to be asked. Claude only commits; the code in the commit is the human's, so commits carry no `Co-Authored-By` or `Claude-Session` trailer.
+- Never write or edit code: no Rust sources, no `Cargo.toml`, no tests, no other build or config files. The human writes all of it, and this rule has no exception. Explanations may show general syntax, but never the solution to the current task. Claude may edit documentation (`*.md`).
+- Review what the human wrote: run the checks, explain each finding and the idiom behind it. Present one finding at a time; move to the next only after the human has understood and fixed the current one.
 - Talk to the human in German. Code, comments, docs and commit messages are in English.
+
+### Learned concepts
+
+[LEARNED.md](LEARNED.md) lists the Rust concepts the human already knows.
+- Before a step, check which Rust concepts or features it needs. Explain each one that is not in `LEARNED.md`; for listed ones, a short reminder is enough.
+- Add an entry to `LEARNED.md` only for a concept that was explained in a micro-step and that the human then applied in their own code or exercise. A side remark or an answer to a question does not count. Each entry describes only what was explained and applied, nothing beyond it. Add it in the same commit as the micro-step that used it.
+
+### Plan
+
+[PLAN.md](PLAN.md) holds the current plan and its open decisions. Follow its steps in order and check off a step in the commit that completes it. The plan covers only the current piece of work: when its last step is done, delete `PLAN.md` in a final commit on the branch. Decisions that outlive the plan go into `docs/architecture.md` first.
 
 ## Architecture rules
 

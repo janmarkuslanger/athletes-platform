@@ -1,0 +1,184 @@
+# Learned
+
+Rust concepts and features the maintainer has already learned in this project. Claude explains a concept only if it is not listed here; once explained, it is added below.
+
+Format: one entry per concept, newest at the bottom.
+
+```md
+## <Concept>
+- Learned in: step <n> of PLAN.md (<short context>)
+- Summary: <one or two sentences in the maintainer's terms>
+- Example: `<file path or tiny snippet>`
+```
+
+<!-- Entries start below this line. -->
+
+## Cargo and crates
+- Learned in: step 1 of PLAN.md (creating `crates/training`)
+- Summary: Cargo is Rust's build tool and package manager. A crate is the unit the compiler builds: a library (code for other crates, entry `src/lib.rs`) or a binary (a runnable program, entry `src/main.rs`).
+- Example: `cargo new --lib crates/training`
+
+## Manifest (`Cargo.toml`) and TOML
+- Learned in: step 1 of PLAN.md (reading the generated `crates/training/Cargo.toml`)
+- Summary: `Cargo.toml` describes a crate: `[package]` holds name, version and edition, `[dependencies]` the external crates. TOML has `[sections]` and `key = value` entries; `3` is a number, `"3"` a string. The edition selects the language rules for a crate, not a compiler version.
+- Example: `crates/training/Cargo.toml`
+
+## Cargo workspace
+- Learned in: step 1 of PLAN.md (root `Cargo.toml`)
+- Summary: A root `Cargo.toml` with `[workspace]` and no `[package]` (a virtual workspace) groups several crates; cargo commands in the root run for all of them and share one `target/`. `members` lists paths relative to the root; `resolver = "3"` must be set explicitly because a virtual workspace has no edition. Cargo has no command to create the workspace, but `cargo new` adds new crates to `members`.
+- Example: `Cargo.toml`
+
+## Lockfile (`Cargo.lock`)
+- Learned in: step 1 of PLAN.md (first `cargo build`)
+- Summary: Cargo writes the exact version of every dependency it used into `Cargo.lock`, so every machine builds the same thing. It is generated, never edited by hand, and committed to the repo.
+- Example: `Cargo.lock`
+
+## Functions
+- Learned in: step 1 of PLAN.md (`multiply` in `crates/training/src/lib.rs`)
+- Summary: `fn name(param: Type) -> ReturnType { ... }`; parameter and return types are always written out, names are `snake_case`. Integer types: `u64` (unsigned, 64 bit), `i32` (signed) and so on. `pub` makes the function callable from outside.
+- Example: `pub fn multiply(left: u64, right: u64) -> u64 { left * right }`
+
+## Expressions and statements
+- Learned in: step 1 of PLAN.md (semicolon experiment in `multiply`)
+- Summary: An expression produces a value; a `;` turns it into a statement and discards the value. A block's value is its last expression without `;`, otherwise `()` ("unit", no value). That is how functions return without `return`.
+- Example: `left * right` returns a `u64`; `left * right;` makes the body `()` → error E0308
+
+## Test functions and `assert_eq!`
+- Learned in: step 1 of PLAN.md (test for `multiply`)
+- Summary: A test is a normal function without parameters, marked with the attribute `#[test]`; `cargo test` runs it. `assert_eq!(actual, expected)` fails the test and prints both values if they differ; the `!` marks a macro. Test names describe the behavior, and test values are chosen so that a wrong implementation gives a different result. A test must not share the name of the function it tests, or it shadows it.
+- Example: `crates/training/src/lib.rs`, test `check_multiply`
+
+## Variables with `let`
+- Learned in: step 1 of PLAN.md (test for `multiply`)
+- Summary: `let name = value;` binds a value to a variable. The type is inferred by the compiler when it is clear from the value.
+- Example: `let result = multiply(3, 4);`
+
+## Modules, visibility and `use`
+- Learned in: step 1 of PLAN.md (moving `multiply` into `mod math`)
+- Summary: `mod name { ... }` creates a module, a namespace inside the crate; `lib.rs` is the crate root. Items are private by default, `pub` makes them visible outside their module, and child modules see everything in their parents. Paths use `::`, with `super::` for the parent and `crate::` for the root. `use` brings a name into scope; `use super::*` brings everything from the parent, including its modules. A local definition takes precedence over a glob import.
+- Example: `pub mod math { pub fn multiply(...) }`, called as `math::multiply(3, 4)` in `mod tests`
+
+## `cargo fmt`
+- Learned in: step 1 of PLAN.md (extra blank lines in `lib.rs`)
+- Summary: rustfmt is Rust's official formatter. `cargo fmt` rewrites all `.rs` files in the standard style; `cargo fmt --check` only reports differences as a diff. Run `cargo fmt` and `cargo test` before calling a step done.
+- Example: `cargo fmt`
+
+## Conditional compilation with `#[cfg(test)]`
+- Learned in: step 1 of PLAN.md (removing `#[cfg(test)]` as an experiment)
+- Summary: `#[cfg(condition)]` compiles the next item only when the condition holds; otherwise the compiler acts as if it were not there. `#[cfg(test)]` keeps the `tests` module out of `cargo build`. `#[test]` functions are also left out of a normal build, so without `#[cfg(test)]` an empty module with an unused `use super::*` remains. `-D warnings` turns every warning into an error, which makes the checks fail.
+- Example: `#[cfg(test)] mod tests { ... }` in `crates/training/src/lib.rs`
+
+## Modules in their own files
+- Learned in: step 2 of PLAN.md (`crates/training/src/exercise.rs`)
+- Summary: `mod name;` (with a semicolon, no braces) makes `src/name.rs` part of the crate; the file holds the module body directly. A file without a `mod` line pointing to it is not compiled at all. `mod` adds a module to the crate, `use` only shortens names. Modules and functions are `snake_case`, types are `PascalCase`; file names must match the module name exactly, because Linux file systems are case-sensitive.
+- Example: `pub mod exercise;` in `crates/training/src/lib.rs`
+
+## Structs and newtypes
+- Learned in: step 2 of PLAN.md (`ExerciseName` in `crates/training/src/exercise.rs`)
+- Summary: `struct` defines an own type, with named fields (`Point { x, y }`) or as a tuple struct with positional fields (`Meters(5)`, read with `.0`). Fields are private unless marked `pub`. A tuple struct with one field is a newtype: a distinct type around an existing one, so the compiler does not mix them up; `ExerciseName` and `String` cannot even be compared with `==`.
+- Example: `pub struct ExerciseName(pub String);`
+
+## `String`
+- Learned in: step 2 of PLAN.md (field of `ExerciseName`)
+- Summary: `String` is owned, growable text. A literal like `"Deadlift"` is not a `String` (it is a `&str`); `String::from("Deadlift")` creates one. A `String` can be compared with a literal directly.
+- Example: `ExerciseName(String::from("Deadlift"))`
+
+## `impl`, associated functions and `Self`
+- Learned in: step 2 of PLAN.md (`ExerciseName::new`)
+- Summary: Functions that belong to a type go into an `impl Type { ... }` block. Inside it, `Self` is the type itself. A function without `self` is an associated function, called as `Type::function()`; the constructor is named `new` by convention. A private field means only code in the same module (including its `tests` child module) can build the value directly.
+- Example: `impl ExerciseName { pub fn new(name: String) -> Self { Self(name) } }`
+
+## References and `&str`
+- Learned in: step 2 of PLAN.md (`ExerciseName::as_str`)
+- Summary: `&value` borrows: the callee may read but not keep or change it, and the reference cannot outlive the value. `&str` is borrowed text; a literal is a `&str`, and `&string` turns into `&str` automatically. In `&self.0`, the field access binds first, so the reference points to the field.
+- Example: `pub fn as_str(&self) -> &str { &self.0 }`
+
+## Methods with `&self`
+- Learned in: step 2 of PLAN.md (`ExerciseName::as_str`)
+- Summary: A method is a function in an `impl` block whose first parameter is `self`; it is called with a dot: `name.as_str()`. `&self` borrows the value, so the method only reads it. Tests use the public methods, not private fields, so they test behavior instead of storage.
+- Example: `exercise_name.as_str()`
+
+## Enums
+- Learned in: step 2 of PLAN.md (`ExerciseNameError`)
+- Summary: An `enum` is a type whose value is exactly one of a fixed set of variants, written as `Type::Variant`. Type and variants are `PascalCase`; variants of a `pub enum` are public. An enum suits errors well: each variant is one reason for the failure. Multi-line lists end with a trailing comma.
+- Example: `pub enum ExerciseNameError { Empty, TooLong, }`
+
+## Ownership and move
+- Learned in: step 2 of PLAN.md (passing a `String` to `ExerciseName::new` in the test)
+- Summary: Every value has exactly one owner and is freed when the owner goes out of scope. Assigning a `String` or passing it to a function moves it: the old variable cannot be used afterwards (error E0382, "borrow of moved value"). Small types like `u64` and references are `Copy` and are copied instead. Ways out: `.clone()` makes a full, costly copy; borrowing with `&` lends without moving.
+- Example: `let text = "Deadlift".to_string(); ExerciseName::new(text);` makes `text` unusable afterwards
+
+## `Result`, `Ok`, `Err` and `.unwrap()`
+- Learned in: step 2 of PLAN.md (`ExerciseName::new` returns a `Result`)
+- Summary: A function that can fail says so in its return type `Result<T, E>`: `T` on success, `E` on failure. `Result` is a generic enum from the standard library with the variants `Ok(T)` and `Err(E)`; enum variants can carry a value. `Ok` and `Err` come from the prelude, so no `Result::` prefix is needed. A plain value is not a `Result`, it must be wrapped: `Ok(value)`. `.unwrap()` takes the value out of `Ok` and panics on `Err`, which is fine in tests.
+- Example: `pub fn new(name: String) -> Result<Self, ExerciseNameError> { Ok(Self(name)) }`
+
+## `#[derive(Debug)]`
+- Learned in: step 2 of PLAN.md (`.unwrap()` needs to print `ExerciseNameError`)
+- Summary: A trait is a capability a type can have; `Debug` is the capability to be printed for debugging. `#[derive(Debug)]` above a type makes the compiler implement it automatically. `.unwrap()` requires the error type to be `Debug`, because it prints the error when it panics.
+- Example: `#[derive(Debug)] pub enum ExerciseNameError { ... }`
+
+## `if`, early `return` and `assert!`
+- Learned in: step 2 of PLAN.md (rejecting an empty `ExerciseName`)
+- Summary: `if condition { ... }` runs the block only when the condition, a `bool`, is true; no parentheses are needed. `return value;` ends the function immediately. Guards reject invalid cases first with an early `return`; what remains is the valid case. `.is_empty()` checks a `String`, `.is_ok()` / `.is_err()` check a `Result`, and `assert!(condition)` fails a test when the condition is false. Test names describe the expected behavior, such as `reject_empty_name`.
+- Example: `if name.is_empty() { return Err(ExerciseNameError::Empty); }`
+
+## `.trim()`, string slices and shadowing
+- Learned in: step 2 of PLAN.md (trimming `ExerciseName`)
+- Summary: `.trim()` removes whitespace at both ends and returns a `&str` that points into the original text (a string slice); nothing is copied. To store it, turn it into an owned `String` again, because the original is freed when its owner ends. `let name = ...` with an existing name shadows the old variable; the new one may have a different type. Order matters: trim first, then check for empty, so whitespace-only input is rejected. Rule of thumb: struct fields own (`String`), read-only parameters and return values borrow (`&str`).
+- Example: `let name = String::from(name.trim());`
+
+## Bytes vs. characters, `usize` and boundary tests
+- Learned in: step 2 of PLAN.md (rejecting names longer than 100 characters)
+- Summary: A `String` is UTF-8, where a character takes 1 to 4 bytes. `.len()` counts bytes, `.chars().count()` counts characters; a length rule meant for humans uses characters. Lengths are `usize`, an unsigned integer sized for the platform. `.repeat(n)` already returns a `String`, so no `.to_string()` is needed. Boundary tests check both sides of a limit (exactly 100 accepted, 101 rejected), because only they catch `>` vs `>=` or a wrong limit.
+- Example: `if name.chars().count() > 100 { return Err(ExerciseNameError::TooLong); }`
+
+## Constants with `const`
+- Learned in: step 2 of PLAN.md (`ExerciseName::MAX_LENGTH`)
+- Summary: `const NAME: Type = value;` gives a fixed value a name instead of a magic number. Constants are `SCREAMING_SNAKE_CASE`, always need a type and never change. Placed in an `impl` block they are associated constants: `Self::MAX_LENGTH` inside, `ExerciseName::MAX_LENGTH` outside. Tests derive boundary values from the constant (`MAX_LENGTH + 1`), so they follow a changed limit.
+- Example: `impl ExerciseName { pub const MAX_LENGTH: usize = 100; }`
+
+## `&str` parameters
+- Learned in: step 2 of PLAN.md (`ExerciseName::new(name: &str)`)
+- Summary: A function that only reads text takes `&str`. A literal is already a `&str` and is passed directly; a `String` is lent with `&` (`&my_string`), which Rust turns into a `&str`. Function arguments are never borrowed automatically, so the call site shows whether a value is moved or lent. References are `Copy`: passing one copies the reference, never the text.
+- Example: `ExerciseName::new("Deadlift")`, `ExerciseName::new(&"A".repeat(101))`
+
+## `#[derive(PartialEq)]` and comparing `Result`s
+- Learned in: step 2 of PLAN.md (error tests for `ExerciseName`)
+- Summary: `PartialEq` is the trait for comparing with `==`; `#[derive(Debug, PartialEq)]` lets the compiler implement both. Two `Result`s can only be compared and printed by `assert_eq!` if both the success and the error type are `Debug` and `PartialEq`. Error tests compare the exact variant instead of `is_err()`, so a wrong error makes them fail.
+- Example: `assert_eq!(ExerciseName::new(""), Err(ExerciseNameError::Empty));`
+
+## External crates, `cargo add` and features
+- Learned in: step 3 of PLAN.md (adding `uuid` to `training`)
+- Summary: Crates from crates.io are listed under `[dependencies]`; `cargo add <crate> -p <member>` adds the current version to one workspace member. `"1.29.3"` means 1.29.3 or newer below 2.0; `Cargo.lock` pins the exact version. Features switch optional parts of a crate on; parts that are off are not compiled. `Cargo.lock` also lists dependencies for features and platforms that are not built; `cargo tree` shows what is actually compiled.
+- Example: `cargo add uuid -p training` (no features: `training` never generates IDs)
+
+## Using types from an external crate
+- Learned in: step 3 of PLAN.md (`ExerciseId` wraps `uuid::Uuid`)
+- Summary: `use crate_name::Type;` at the top of a file brings a type from an external crate into scope, just like a module path. A newtype around it keeps the domain meaning (`ExerciseId`, not any `Uuid`). `Uuid` is `Copy`, so a getter returns it by value, and a variable stays usable after it was passed. Tests use fixed values like `Uuid::from_u128(42)`, so they are deterministic.
+- Example: `use uuid::Uuid; pub struct ExerciseId(Uuid);`
+
+## `Clone` and `Copy`
+- Learned in: step 3 of PLAN.md (`ExerciseId`)
+- Summary: Own types are moved by default. `Clone` gives a type an explicit `.clone()`; `Copy` makes it copied automatically on every assignment and call, and requires `Clone`. `Copy` is only allowed when all fields are `Copy`: `ExerciseId` (a `Uuid`) can be `Copy`, `ExerciseName` (a `String`) cannot. Without `Copy`, using a value after assigning it gives "use of moved value".
+- Example: `#[derive(Debug, PartialEq, Clone, Copy)] pub struct ExerciseId(Uuid);`
+
+## Implementing a trait: `Display`
+- Learned in: step 3 of PLAN.md (`ExerciseId` as text)
+- Summary: `impl Trait for Type { ... }` implements a trait by hand, like a class implementing an interface; the trait fixes the method names and signatures. `Display` (from `std::fmt`) cannot be derived: `fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result` writes the text with `write!(f, "{}", value)`, where `{}` uses the value's own `Display`. Every `Display` type gets `.to_string()` for free. `use` lines go at the top; `cargo fmt` sorts them.
+- Example: `impl fmt::Display for ExerciseId { fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result { write!(f, "{}", self.0) } }`
+
+## Structs with named fields and composition
+- Learned in: step 4 of PLAN.md (`Exercise`)
+- Summary: Named fields are `name: Type`, read as `self.name`; a value is built with `Self { id: id, name: name }`, or `Self { id, name }` when variables match the field names (field init shorthand). Composition builds a type from parts that already validate themselves, so `Exercise::new` takes finished `ExerciseId` and `ExerciseName` values, checks nothing and needs no `Result`; error handling stays with the caller. Getters are named like the field: return `Copy` fields by value and other fields by reference, because `&self` cannot move a field out.
+- Example: `pub fn name(&self) -> &ExerciseName { &self.name }`
+
+## `match` on an enum, `self` vs. `Self`, `format!`
+- Learned in: step 5 of PLAN.md (`Display` for `ExerciseNameError`)
+- Summary: `match value { Pattern => expression, ... }` runs the first arm whose pattern fits; it is an expression, so its value can be returned. Patterns depend on the matched type: enum variants like `Self::Empty`, or `Ok(name)` / `Err(error)` for a `Result`, which also binds the inner value to a name. The compiler checks that a `match` covers every variant (error E0004, "non-exhaustive patterns"); a new variant shows every place to update. `todo!()` is a placeholder that compiles but panics when reached; a catch-all `_` arm would silence the check and should be avoided for own enums. `self` is the value a method is called on, `Self` is the type. `format!` works like `write!` but returns a `String`. Error messages are one lowercase sentence without a trailing period and say what is allowed. Tests check one thing directly (`ExerciseNameError::Empty.to_string()`), and a `match` with an empty arm lets a test pass silently.
+- Example: `match self { Self::Empty => write!(f, "exercise name is not allowed to be empty"), ... }`
+
+## The `std::error::Error` trait
+- Learned in: step 5 of PLAN.md (`ExerciseNameError` becomes an error type)
+- Summary: `std::error::Error` marks a type as an error, so the rest of the ecosystem (functions returning any error, `main`, adapters) can handle it. It requires `Debug` and `Display`; without `Debug` the compiler refuses the impl. All its methods have default implementations, so the impl is often an empty block. Its method `source()` can name the error that caused this one.
+- Example: `impl std::error::Error for ExerciseNameError {}`
