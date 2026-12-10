@@ -20,6 +20,8 @@ impl fmt::Display for ExerciseNameError {
     }
 }
 
+impl std::error::Error for ExerciseNameError {}
+
 #[derive(Debug, PartialEq)]
 pub struct ExerciseName(String);
 
