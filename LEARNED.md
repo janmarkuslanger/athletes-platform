@@ -142,3 +142,33 @@ Format: one entry per concept, newest at the bottom.
 - Learned in: step 2 of PLAN.md (`ExerciseName::new(name: &str)`)
 - Summary: A function that only reads text takes `&str`. A literal is already a `&str` and is passed directly; a `String` is lent with `&` (`&my_string`), which Rust turns into a `&str`. Function arguments are never borrowed automatically, so the call site shows whether a value is moved or lent. References are `Copy`: passing one copies the reference, never the text.
 - Example: `ExerciseName::new("Deadlift")`, `ExerciseName::new(&"A".repeat(101))`
+
+## `#[derive(PartialEq)]` and comparing `Result`s
+- Learned in: step 2 of PLAN.md (error tests for `ExerciseName`)
+- Summary: `PartialEq` is the trait for comparing with `==`; `#[derive(Debug, PartialEq)]` lets the compiler implement both. Two `Result`s can only be compared and printed by `assert_eq!` if both the success and the error type are `Debug` and `PartialEq`. Error tests compare the exact variant instead of `is_err()`, so a wrong error makes them fail.
+- Example: `assert_eq!(ExerciseName::new(""), Err(ExerciseNameError::Empty));`
+
+## External crates, `cargo add` and features
+- Learned in: step 3 of PLAN.md (adding `uuid` to `training`)
+- Summary: Crates from crates.io are listed under `[dependencies]`; `cargo add <crate> -p <member>` adds the current version to one workspace member. `"1.29.3"` means 1.29.3 or newer below 2.0; `Cargo.lock` pins the exact version. Features switch optional parts of a crate on; parts that are off are not compiled. `Cargo.lock` also lists dependencies for features and platforms that are not built; `cargo tree` shows what is actually compiled.
+- Example: `cargo add uuid -p training` (no features: `training` never generates IDs)
+
+## Using types from an external crate
+- Learned in: step 3 of PLAN.md (`ExerciseId` wraps `uuid::Uuid`)
+- Summary: `use crate_name::Type;` at the top of a file brings a type from an external crate into scope, just like a module path. A newtype around it keeps the domain meaning (`ExerciseId`, not any `Uuid`). `Uuid` is `Copy`, so a getter returns it by value, and a variable stays usable after it was passed. Tests use fixed values like `Uuid::from_u128(42)`, so they are deterministic.
+- Example: `use uuid::Uuid; pub struct ExerciseId(Uuid);`
+
+## `Clone` and `Copy`
+- Learned in: step 3 of PLAN.md (`ExerciseId`)
+- Summary: Own types are moved by default. `Clone` gives a type an explicit `.clone()`; `Copy` makes it copied automatically on every assignment and call, and requires `Clone`. `Copy` is only allowed when all fields are `Copy`: `ExerciseId` (a `Uuid`) can be `Copy`, `ExerciseName` (a `String`) cannot. Without `Copy`, using a value after assigning it gives "use of moved value".
+- Example: `#[derive(Debug, PartialEq, Clone, Copy)] pub struct ExerciseId(Uuid);`
+
+## Implementing a trait: `Display`
+- Learned in: step 3 of PLAN.md (`ExerciseId` as text)
+- Summary: `impl Trait for Type { ... }` implements a trait by hand, like a class implementing an interface; the trait fixes the method names and signatures. `Display` (from `std::fmt`) cannot be derived: `fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result` writes the text with `write!(f, "{}", value)`, where `{}` uses the value's own `Display`. Every `Display` type gets `.to_string()` for free. `use` lines go at the top; `cargo fmt` sorts them.
+- Example: `impl fmt::Display for ExerciseId { fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result { write!(f, "{}", self.0) } }`
+
+## Structs with named fields and composition
+- Learned in: step 4 of PLAN.md (`Exercise`)
+- Summary: Named fields are `name: Type`, read as `self.name`; a value is built with `Self { id: id, name: name }`, or `Self { id, name }` when variables match the field names (field init shorthand). Composition builds a type from parts that already validate themselves, so `Exercise::new` takes finished `ExerciseId` and `ExerciseName` values, checks nothing and needs no `Result`; error handling stays with the caller. Getters are named like the field: return `Copy` fields by value and other fields by reference, because `&self` cannot move a field out.
+- Example: `pub fn name(&self) -> &ExerciseName { &self.name }`

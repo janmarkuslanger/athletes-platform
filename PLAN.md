@@ -25,8 +25,8 @@ agent ──MCP (stdio)──▶ mcp ──▶ training use cases ──▶ Exer
 | # | Question | Proposal | Trade-off | Needed in step |
 |---|---|---|---|---|
 | D2 | Storage for the skeleton | In-memory adapter first, SQLite as the next milestone | Fewer new concepts at once; data is lost on restart until SQLite lands. | step 9 |
-| D3 | ID crate | `uuid` with the `v7` feature | Already decided (UUIDv7); only the crate is new. | step 3 |
-| D5 | Error types | Hand-written `Display` + `std::error::Error` first, maybe `thiserror` later | Hand-written teaches the traits; `thiserror` removes boilerplate. | step 5 |
+| D3 | ID crate | `uuid` in `training` without the `v7` feature; IDs are generated outside the domain (decided) | Already decided (UUIDv7); only the crate is new and needs approval plus `cargo audit`. | step 3 |
+| D5 | Error types | Hand-written `Display` + `std::error::Error`, no `thiserror` for now (decided) | Hand-written teaches the traits; `thiserror` removes boilerplate and can replace it later. | step 5 |
 | D6 | MCP SDK | `rmcp` (official Rust MCP SDK) with `tokio`, `serde`, `schemars` | Official and maintained; brings macros and async. | step 10 |
 | D7 | MCP transport | stdio first (local, no auth); Streamable HTTP + bearer token later | stdio is the simplest to wire and to test from an MCP client. | step 11 |
 
@@ -37,7 +37,7 @@ Decided:
 ## Domain model (first version)
 
 - `Exercise`: `id: ExerciseId`, `name: ExerciseName`.
-- `ExerciseId`: UUIDv7.
+- `ExerciseId`: wraps a UUIDv7; created from an existing UUID, never generated inside `training`.
 - `ExerciseName`: trimmed, non-empty, at most 100 characters.
 - Rule: exercise names are unique in the pool, compared case-insensitively ("Deadlift" and "deadlift" are the same exercise).
 
@@ -50,12 +50,12 @@ Deliberately left out for now: categories, muscle groups, equipment, renaming an
 - [x] **1. Workspace and first crate** — Concept: Cargo workspaces, library crates, modules, `#[cfg(test)]`.
   Root `Cargo.toml` as a workspace, `crates/training` as a library with one trivial test.
   Commit: `chore: set up cargo workspace with training crate`
-- [ ] **2. `ExerciseName`** — Concept: newtypes, `String` vs `&str`, ownership, `Result` and a first error enum.
+- [x] **2. `ExerciseName`** — Concept: newtypes, `String` vs `&str`, ownership, `Result` and a first error enum.
   `ExerciseName::new(&str) -> Result<ExerciseName, ExerciseNameError>`; tests for empty, whitespace only, trimming, too long.
   Commit: `feat(training): add validated ExerciseName`
-- [ ] **3. `ExerciseId`** — Concept: external crates and features (D3), `derive` (`Debug`, `Clone`, `Copy`, `PartialEq`, `Eq`, `Hash`), `Display`.
+- [x] **3. `ExerciseId`** — Concept: external crates and features (D3), `derive` (`Debug`, `Clone`, `Copy`, `PartialEq`), `Display`.
   Commit: `feat(training): add ExerciseId based on UUIDv7`
-- [ ] **4. `Exercise`** — Concept: struct composition, private fields with getters, constructors that enforce invariants.
+- [x] **4. `Exercise`** — Concept: struct composition, private fields with getters, constructors that enforce invariants.
   Commit: `feat(training): add Exercise`
 - [ ] **5. One error type for the context** — Concept: `enum` with data, `std::error::Error`, `From` and the `?` operator (D5).
   Includes a variant for a duplicate exercise name.
@@ -73,7 +73,7 @@ Deliberately left out for now: categories, muscle groups, equipment, renaming an
 
 ### Milestone 3: adapters and end to end
 
-- [ ] **9. `crates/storage` with an in-memory adapter** — Concept: a second crate depending on the first, `Arc`, `RwLock` (D2).
+- [ ] **9. `crates/storage` with an in-memory adapter** — Concept: a second crate depending on the first, `Arc`, `RwLock`, `Eq` and `Hash` for map keys (D2).
   Commit: `feat(storage): add in-memory ExerciseRepository`
 - [ ] **10. `crates/mcp` with two tools** — Concept: `serde` DTOs, mapping DTO → domain at the edge, `tokio`, macros (D6).
   Tools: `add_exercise`, `list_exercises`. Domain errors become MCP tool errors with a readable message.
