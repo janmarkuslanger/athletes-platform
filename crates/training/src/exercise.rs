@@ -7,6 +7,19 @@ pub enum ExerciseNameError {
     TooLong,
 }
 
+impl fmt::Display for ExerciseNameError {
+    fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
+        match self {
+            ExerciseNameError::Empty => write!(f, "exercise name is not allowed to be empty"),
+            ExerciseNameError::TooLong => write!(
+                f,
+                "exercise name must be at most {} characters",
+                ExerciseName::MAX_LENGTH
+            ),
+        }
+    }
+}
+
 #[derive(Debug, PartialEq)]
 pub struct ExerciseName(String);
 
@@ -134,5 +147,24 @@ mod tests {
         let exercise = Exercise::new(id, name.unwrap());
         assert_eq!(exercise.id(), id);
         assert_eq!(exercise.name().as_str(), exercise_name);
+    }
+
+    #[test]
+    fn empty_error_message_is_shown() {
+        assert_eq!(
+            ExerciseNameError::Empty.to_string(),
+            "exercise name is not allowed to be empty"
+        );
+    }
+
+    #[test]
+    fn too_long_error_message_is_shown() {
+        assert_eq!(
+            ExerciseNameError::TooLong.to_string(),
+            format!(
+                "exercise name must be at most {} characters",
+                ExerciseName::MAX_LENGTH
+            ),
+        );
     }
 }

@@ -172,3 +172,8 @@ Format: one entry per concept, newest at the bottom.
 - Learned in: step 4 of PLAN.md (`Exercise`)
 - Summary: Named fields are `name: Type`, read as `self.name`; a value is built with `Self { id: id, name: name }`, or `Self { id, name }` when variables match the field names (field init shorthand). Composition builds a type from parts that already validate themselves, so `Exercise::new` takes finished `ExerciseId` and `ExerciseName` values, checks nothing and needs no `Result`; error handling stays with the caller. Getters are named like the field: return `Copy` fields by value and other fields by reference, because `&self` cannot move a field out.
 - Example: `pub fn name(&self) -> &ExerciseName { &self.name }`
+
+## `match` on an enum, `self` vs. `Self`, `format!`
+- Learned in: step 5 of PLAN.md (`Display` for `ExerciseNameError`)
+- Summary: `match value { Pattern => expression, ... }` runs the first arm whose pattern fits; it is an expression, so its value can be returned. Patterns depend on the matched type: enum variants like `Self::Empty`, or `Ok(name)` / `Err(error)` for a `Result`, which also binds the inner value to a name. `self` is the value a method is called on, `Self` is the type. `format!` works like `write!` but returns a `String`. Error messages are one lowercase sentence without a trailing period and say what is allowed. Tests check one thing directly (`ExerciseNameError::Empty.to_string()`), and a `match` with an empty arm lets a test pass silently.
+- Example: `match self { Self::Empty => write!(f, "exercise name is not allowed to be empty"), ... }`
