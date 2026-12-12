@@ -182,3 +182,8 @@ Format: one entry per concept, newest at the bottom.
 - Learned in: step 5 of PLAN.md (`ExerciseNameError` becomes an error type)
 - Summary: `std::error::Error` marks a type as an error, so the rest of the ecosystem (functions returning any error, `main`, adapters) can handle it. It requires `Debug` and `Display`; without `Debug` the compiler refuses the impl. All its methods have default implementations, so the impl is often an empty block. Its method `source()` can name the error that caused this one.
 - Example: `impl std::error::Error for ExerciseNameError {}`
+
+## Enum variants with data and `crate::` paths
+- Learned in: step 5 of PLAN.md (`TrainingError` in `crates/training/src/error.rs`)
+- Summary: A variant can carry a value: `InvalidExerciseName(ExerciseNameError)` declares the type, `TrainingError::InvalidExerciseName(ExerciseNameError::Empty)` builds a value, and the pattern `InvalidExerciseName(error)` unpacks it under a name that exists only in that arm. `write!` always needs a format string first. An outer error message names the kind of error and appends the inner message via its `Display`. `use crate::module::Type;` is the absolute path from the crate root; modules are lowercase, types PascalCase. Each test checks the behavior of its own type and reuses what other types contribute.
+- Example: `Self::InvalidExerciseName(error) => write!(f, "invalid exercise name: {}", error)`
