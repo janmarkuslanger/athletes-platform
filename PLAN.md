@@ -63,7 +63,7 @@ Deliberately left out for now: categories, muscle groups, equipment, renaming an
 ### Milestone 2: port and use cases
 
 - [ ] **6. `ExerciseRepository` port** — Concept: traits, `async fn` in traits, `Send` bounds.
-  Methods: `save(&Exercise)`, `list() -> Vec<Exercise>`, `find_by_name(&ExerciseName) -> Option<Exercise>`.
+  Methods return `Result<_, RepositoryError>` because SQLite follows soon: `save(&Exercise) -> Result<(), _>`, `list() -> Result<Vec<Exercise>, _>`, `find_by_name(&ExerciseName) -> Result<Option<Exercise>, _>`. `RepositoryError` is defined in `training` and carries a readable message; adapters map their own errors into it.
   Commit: `feat(training): add ExerciseRepository port`
 - **7. (merged into step 8)**
 - [ ] **8. Use cases `AddExercise` and `ListExercises`** — Concept: generics and trait bounds, dependency injection without a framework, a rule that needs the repository (unique names), `From` and the `?` operator, a fake repository in the test module (interior mutability with `Mutex`), running async tests without a runtime dependency in the domain crate (discuss options).
