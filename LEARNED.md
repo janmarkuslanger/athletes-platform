@@ -170,7 +170,7 @@ Format: one entry per concept, newest at the bottom.
 
 ## Structs with named fields and composition
 - Learned in: step 4 of PLAN.md (`Exercise`)
-- Summary: Named fields are `name: Type`, read as `self.name`; a value is built with `Self { id: id, name: name }`, or `Self { id, name }` when variables match the field names (field init shorthand). Composition builds a type from parts that already validate themselves, so `Exercise::new` takes finished `ExerciseId` and `ExerciseName` values, checks nothing and needs no `Result`; error handling stays with the caller. Getters are named like the field: return `Copy` fields by value and other fields by reference, because `&self` cannot move a field out.
+- Summary: Named fields are `name: Type`, read as `self.name`; a value is built with `Self { id: id, name: name }`, or `Self { id, name }` when variables match the field names and types (field init shorthand). If only a conversion is needed, write it inline in the long form: `Self { message: message.to_string() }`. Composition builds a type from parts that already validate themselves, so `Exercise::new` takes finished `ExerciseId` and `ExerciseName` values, checks nothing and needs no `Result`; error handling stays with the caller. Getters are named like the field: return `Copy` fields by value and other fields by reference, because `&self` cannot move a field out.
 - Example: `pub fn name(&self) -> &ExerciseName { &self.name }`
 
 ## `match` on an enum, `self` vs. `Self`, `format!`
