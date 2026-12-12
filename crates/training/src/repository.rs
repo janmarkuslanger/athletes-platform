@@ -1,4 +1,9 @@
+use crate::exercise::Exercise;
 use std::fmt;
+
+pub trait ExerciseRepository {
+    fn list(&self) -> Result<Vec<Exercise>, RepositoryError>;
+}
 
 #[derive(Debug, PartialEq)]
 pub struct RepositoryError {
@@ -25,6 +30,14 @@ impl fmt::Display for RepositoryError {
 mod tests {
     use super::*;
 
+    struct RepositoryStub;
+
+    impl ExerciseRepository for RepositoryStub {
+        fn list(&self) -> Result<Vec<Exercise>, RepositoryError> {
+            Ok(Vec::new())
+        }
+    }
+
     #[test]
     fn display_correct_error_message() {
         let message = "database is locked";
@@ -32,5 +45,10 @@ mod tests {
             RepositoryError::new(message).to_string(),
             format!("repository error: {}", message)
         )
+    }
+
+    #[test]
+    fn stub_returns_empty_list() {
+        assert!(RepositoryStub.list().unwrap().is_empty());
     }
 }

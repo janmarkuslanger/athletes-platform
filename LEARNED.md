@@ -187,3 +187,8 @@ Format: one entry per concept, newest at the bottom.
 - Learned in: step 5 of PLAN.md (`TrainingError` in `crates/training/src/error.rs`)
 - Summary: A variant can carry a value: `InvalidExerciseName(ExerciseNameError)` declares the type, `TrainingError::InvalidExerciseName(ExerciseNameError::Empty)` builds a value, and the pattern `InvalidExerciseName(error)` unpacks it under a name that exists only in that arm. `write!` always needs a format string first. An outer error message names the kind of error and appends the inner message via its `Display`. `use crate::module::Type;` is the absolute path from the crate root; modules are lowercase, types PascalCase. Each test checks the behavior of its own type and reuses what other types contribute.
 - Example: `Self::InvalidExerciseName(error) => write!(f, "invalid exercise name: {}", error)`
+
+## Defining a trait, `Vec<T>` and stubs
+- Learned in: step 6 of PLAN.md (`ExerciseRepository` with `list()`)
+- Summary: `pub trait Name { fn method(&self) -> Type; }` defines an own trait: signatures only, ending in `;`, no `pub` on the methods. `Vec<T>` is Rust's growable list that owns its items on the heap; `Vec::new()` creates an empty one, `vec![...]` one with items. A trait has no code of its own, so tests implement it with a stub: a unit struct (`struct EmptyCatalog;`, whose name is also its only value) with fixed answers. Types are imported directly (`use crate::exercise::Exercise;`), functions through their module. A method takes `self` (`value.method()`); an associated function without `self` is called as `Type::function()`.
+- Example: `pub trait ExerciseRepository { fn list(&self) -> Result<Vec<Exercise>, RepositoryError>; }`
