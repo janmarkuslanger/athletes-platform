@@ -192,3 +192,8 @@ Format: one entry per concept, newest at the bottom.
 - Learned in: step 6 of PLAN.md (`ExerciseRepository` with `list()`)
 - Summary: `pub trait Name { fn method(&self) -> Type; }` defines an own trait: signatures only, ending in `;`, no `pub` on the methods. `Vec<T>` is Rust's growable list that owns its items on the heap; `Vec::new()` creates an empty one, `vec![...]` one with items. A trait has no code of its own, so tests implement it with a stub: a unit struct (`struct EmptyCatalog;`, whose name is also its only value) with fixed answers. Types are imported directly (`use crate::exercise::Exercise;`), functions through their module. A method takes `self` (`value.method()`); an associated function without `self` is called as `Type::function()`.
 - Example: `pub trait ExerciseRepository { fn list(&self) -> Result<Vec<Exercise>, RepositoryError>; }`
+
+## `Option<T>` and `()` in results
+- Learned in: step 6 of PLAN.md (`save` and `find_by_name` in `ExerciseRepository`)
+- Summary: `Option<T>` is a prelude enum with `Some(T)` and `None` for values that may be missing; `None` is a value, and Rust has no `null`: only an `Option` can be empty, and the type shows it. `Option` means "not found is normal", `Result` means "something went wrong"; nested as `Result<Option<T>, E>` both can happen. `Result<(), E>` returns nothing useful on success (`Ok(())`). `.is_ok()` / `.is_err()` and `.is_some()` / `.is_none()` check only the variant. Unused trait parameters are named `_`. Imports that only tests need go into the test module; `use a::{B, C};` imports several items at once.
+- Example: `fn find_by_name(&self, name: &ExerciseName) -> Result<Option<Exercise>, RepositoryError>;`

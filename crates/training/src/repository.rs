@@ -1,8 +1,11 @@
 use crate::exercise::Exercise;
+use crate::exercise::ExerciseName;
 use std::fmt;
 
 pub trait ExerciseRepository {
     fn list(&self) -> Result<Vec<Exercise>, RepositoryError>;
+    fn save(&self, exercise: &Exercise) -> Result<(), RepositoryError>;
+    fn find_by_name(&self, name: &ExerciseName) -> Result<Option<Exercise>, RepositoryError>;
 }
 
 #[derive(Debug, PartialEq)]
@@ -28,13 +31,22 @@ impl fmt::Display for RepositoryError {
 
 #[cfg(test)]
 mod tests {
+    use uuid::Uuid;
+
     use super::*;
+    use crate::exercise::ExerciseId;
 
     struct RepositoryStub;
 
     impl ExerciseRepository for RepositoryStub {
         fn list(&self) -> Result<Vec<Exercise>, RepositoryError> {
             Ok(Vec::new())
+        }
+        fn find_by_name(&self, _: &ExerciseName) -> Result<Option<Exercise>, RepositoryError> {
+            Ok(None)
+        }
+        fn save(&self, _: &Exercise) -> Result<(), RepositoryError> {
+            Ok(())
         }
     }
 
@@ -48,7 +60,15 @@ mod tests {
     }
 
     #[test]
-    fn stub_returns_empty_list() {
+    fn stub_implements_repository() {
+        let id = ExerciseId::new(Uuid::from_u128(42));
+        let name = ExerciseName::new("Snatch").unwrap();
+        let exercise = Exercise::new(id, name);
+
         assert!(RepositoryStub.list().unwrap().is_empty());
+        assert!(RepositoryStub.save(&exercise).is_ok());
+
+        let name = ExerciseName::new("Deadlift").unwrap();
+        assert!(RepositoryStub.find_by_name(&name).unwrap().is_none())
     }
 }
