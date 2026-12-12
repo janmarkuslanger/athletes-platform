@@ -57,18 +57,17 @@ Deliberately left out for now: categories, muscle groups, equipment, renaming an
   Commit: `feat(training): add ExerciseId based on UUIDv7`
 - [x] **4. `Exercise`** — Concept: struct composition, private fields with getters, constructors that enforce invariants.
   Commit: `feat(training): add Exercise`
-- [ ] **5. One error type for the context** — Concept: `enum` with data, `std::error::Error`, `From` and the `?` operator (D5).
-  Includes a variant for a duplicate exercise name.
-  Commit: `refactor(training): unify domain errors in TrainingError`
+- [x] **5. One error type for the context** — Concept: `match`, `enum` with data, `std::error::Error` (D5).
+  `TrainingError` with `InvalidExerciseName(ExerciseNameError)`; readable `Display` messages. `source()` is skipped for now; `From`, `?` and the duplicate-name variant move to step 8, where they are first needed.
 
 ### Milestone 2: port and use cases
 
 - [ ] **6. `ExerciseRepository` port** — Concept: traits, `async fn` in traits, `Send` bounds.
   Methods: `save(&Exercise)`, `list() -> Vec<Exercise>`, `find_by_name(&ExerciseName) -> Option<Exercise>`.
   Commit: `feat(training): add ExerciseRepository port`
-- [ ] **7. Fake repository for tests** — Concept: interior mutability (`Mutex`), test helpers, running async tests without a runtime dependency in the domain crate (discuss options).
-  Commit: `test(training): add in-memory fake repository`
-- [ ] **8. Use cases `AddExercise` and `ListExercises`** — Concept: generics and trait bounds, dependency injection without a framework, a rule that needs the repository (unique names).
+- **7. (merged into step 8)**
+- [ ] **8. Use cases `AddExercise` and `ListExercises`** — Concept: generics and trait bounds, dependency injection without a framework, a rule that needs the repository (unique names), `From` and the `?` operator, a fake repository in the test module (interior mutability with `Mutex`), running async tests without a runtime dependency in the domain crate (discuss options).
+  `TrainingError` gets a variant for a duplicate exercise name.
   Commit: `feat(training): add AddExercise and ListExercises use cases`
 
 ### Milestone 3: adapters and end to end
