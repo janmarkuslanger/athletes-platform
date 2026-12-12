@@ -21,7 +21,7 @@ Self-hosted platform for one athlete per instance to manage training, nutrition 
    Composition root         server (binary): reads config, wires adapters
 ```
 
-Dependencies point inward only. A context crate depends on no adapter crate and no I/O or framework crate (`axum`, `sqlx`, `tokio`, …). Its `Cargo.toml` enforces this: if a dependency is missing, the code cannot compile.
+Dependencies point inward only. A context crate depends on no adapter crate and no I/O or framework crate (`axum`, `sqlx`, `tokio`, …); dev-dependencies that only tests compile are excepted, such as `tokio` to run async tests. Its `Cargo.toml` enforces this: if a dependency is missing, the code cannot compile.
 
 ## Workspace layout
 
