@@ -202,3 +202,8 @@ Format: one entry per concept, newest at the bottom.
 - Learned in: step 6 of PLAN.md (async `ExerciseRepository`)
 - Summary: An `async fn` returns a `Future`, a promise of a result that only runs when an executor drives it; `.await` (only inside `async fn`) waits for it and yields the result, so it comes before `.unwrap()` or `.is_ok()`. A public trait writes async methods as `fn m(&self) -> impl Future<Output = T> + Send;`: `Output` is an associated type (`Name = Type`), `impl Trait` means "some concrete type with this trait", and `Send` lets the future move between threads. Implementations may still write `async fn m(&self) -> T`. Async tests use `#[tokio::test] async fn`; `tokio` is a dev-dependency, so `cargo tree -e normal` shows it is not part of `training`.
 - Example: `fn list(&self) -> impl Future<Output = Result<Vec<Exercise>, RepositoryError>> + Send;`
+
+## The `From` trait
+- Learned in: step 8 of PLAN.md (`TrainingError` from `RepositoryError` and `ExerciseNameError`)
+- Summary: `impl From<Source> for Target { fn from(value: Source) -> Self { ... } }` describes a conversion; for errors it usually wraps the inner error in the matching variant. `Source` is a type parameter, so it goes straight into the angle brackets. Every `From` gives `.into()` for free when the target type is clear. `From` is in the prelude. A pattern `_` stands for a value that is not needed.
+- Example: `impl From<RepositoryError> for TrainingError { fn from(error: RepositoryError) -> Self { Self::Repository(error) } }`

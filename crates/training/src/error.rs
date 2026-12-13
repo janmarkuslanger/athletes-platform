@@ -21,6 +21,18 @@ impl fmt::Display for TrainingError {
     }
 }
 
+impl From<ExerciseNameError> for TrainingError {
+    fn from(error: ExerciseNameError) -> Self {
+        Self::InvalidExerciseName(error)
+    }
+}
+
+impl From<RepositoryError> for TrainingError {
+    fn from(error: RepositoryError) -> Self {
+        Self::Repository(error)
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
