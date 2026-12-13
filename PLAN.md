@@ -39,7 +39,7 @@ Decided:
 - `Exercise`: `id: ExerciseId`, `name: ExerciseName`.
 - `ExerciseId`: wraps a UUIDv7; created from an existing UUID, never generated inside `training`.
 - `ExerciseName`: trimmed, non-empty, at most 100 characters.
-- Rule: exercise names are unique in the pool, compared case-insensitively ("Deadlift" and "deadlift" are the same exercise).
+- Rule: exercise names are unique in the pool, compared case-insensitively ("Deadlift" and "deadlift" are the same exercise). The rule lives in the `AddExercise` use case, which compares against `list()`; the pool of one athlete is small (decided).
 
 Deliberately left out for now: categories, muscle groups, equipment, renaming and deleting exercises.
 
@@ -63,11 +63,12 @@ Deliberately left out for now: categories, muscle groups, equipment, renaming an
 ### Milestone 2: port and use cases
 
 - [x] **6. `ExerciseRepository` port** — Concept: traits, `async fn` in traits, `Send` bounds. Async tests run with `tokio` as a dev-dependency of `training` (`#[tokio::test]`, features `macros` and `rt`; decided).
-  Methods return `Result<_, RepositoryError>` because SQLite follows soon: `save(&Exercise) -> Result<(), _>`, `list() -> Result<Vec<Exercise>, _>`, `find_by_name(&ExerciseName) -> Result<Option<Exercise>, _>`. `RepositoryError` is defined in `training` and carries a readable message; adapters map their own errors into it.
+  Methods return `Result<_, RepositoryError>` because SQLite follows soon: `save(&Exercise) -> Result<(), _>`, `list() -> Result<Vec<Exercise>, _>`. `find_by_name` was added and is removed again in step 8, because the uniqueness rule uses `list()`. `RepositoryError` is defined in `training` and carries a readable message; adapters map their own errors into it.
   Commit: `feat(training): add ExerciseRepository port`
 - **7. (merged into step 8)**
 - [ ] **8. Use cases `AddExercise` and `ListExercises`** — Concept: generics and trait bounds, dependency injection without a framework, a rule that needs the repository (unique names), `From` and the `?` operator, a fake repository in the test module (interior mutability with `Mutex`).
-  `TrainingError` gets a variant for a duplicate exercise name.
+  Use cases are generic async functions in `crates/training/src/use_cases.rs` that take `&impl ExerciseRepository`. `add_exercise` receives the new `ExerciseId` from its caller (decided: the adapter generates the UUIDv7). `TrainingError` gets variants for repository errors and for a duplicate exercise name.
+  Micro-steps: remove `find_by_name`; `TrainingError::Repository` with `From`; `list_exercises` with generics and `?`; fake repository with `Mutex`; `add_exercise` with the uniqueness rule.
   Commit: `feat(training): add AddExercise and ListExercises use cases`
 
 ### Milestone 3: adapters and end to end
