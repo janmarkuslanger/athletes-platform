@@ -197,3 +197,8 @@ Format: one entry per concept, newest at the bottom.
 - Learned in: step 6 of PLAN.md (`save` and `find_by_name` in `ExerciseRepository`)
 - Summary: `Option<T>` is a prelude enum with `Some(T)` and `None` for values that may be missing; `None` is a value, and Rust has no `null`: only an `Option` can be empty, and the type shows it. `Option` means "not found is normal", `Result` means "something went wrong"; nested as `Result<Option<T>, E>` both can happen. `Result<(), E>` returns nothing useful on success (`Ok(())`). `.is_ok()` / `.is_err()` and `.is_some()` / `.is_none()` check only the variant. Unused trait parameters are named `_`. Imports that only tests need go into the test module; `use a::{B, C};` imports several items at once.
 - Example: `fn find_by_name(&self, name: &ExerciseName) -> Result<Option<Exercise>, RepositoryError>;`
+
+## `async`, `Future`, `.await` and async traits
+- Learned in: step 6 of PLAN.md (async `ExerciseRepository`)
+- Summary: An `async fn` returns a `Future`, a promise of a result that only runs when a executor drives it; `.await` (only inside `async fn`) waits for it and yields the result, so it comes before `.unwrap()` or `.is_ok()`. A public trait writes async methods as `fn m(&self) -> impl Future<Output = T> + Send;`: `Output` is an associated type (`Name = Type`), `impl Trait` means "some concrete type with this trait", and `Send` lets the future move between threads. Implementations may still write `async fn m(&self) -> T`. Async tests use `#[tokio::test] async fn`; `tokio` is a dev-dependency, so `cargo tree -e normal` shows it is not part of `training`.
+- Example: `fn list(&self) -> impl Future<Output = Result<Vec<Exercise>, RepositoryError>> + Send;`

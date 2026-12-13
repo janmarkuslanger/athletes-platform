@@ -62,7 +62,7 @@ Deliberately left out for now: categories, muscle groups, equipment, renaming an
 
 ### Milestone 2: port and use cases
 
-- [ ] **6. `ExerciseRepository` port** — Concept: traits, `async fn` in traits, `Send` bounds. Async tests run with `tokio` as a dev-dependency of `training` (`#[tokio::test]`, features `macros` and `rt`; decided).
+- [x] **6. `ExerciseRepository` port** — Concept: traits, `async fn` in traits, `Send` bounds. Async tests run with `tokio` as a dev-dependency of `training` (`#[tokio::test]`, features `macros` and `rt`; decided).
   Methods return `Result<_, RepositoryError>` because SQLite follows soon: `save(&Exercise) -> Result<(), _>`, `list() -> Result<Vec<Exercise>, _>`, `find_by_name(&ExerciseName) -> Result<Option<Exercise>, _>`. `RepositoryError` is defined in `training` and carries a readable message; adapters map their own errors into it.
   Commit: `feat(training): add ExerciseRepository port`
 - **7. (merged into step 8)**

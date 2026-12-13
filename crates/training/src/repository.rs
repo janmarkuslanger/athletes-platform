@@ -1,11 +1,15 @@
-use crate::exercise::Exercise;
-use crate::exercise::ExerciseName;
+use crate::exercise::{Exercise, ExerciseName};
 use std::fmt;
+use std::future::Future;
 
 pub trait ExerciseRepository {
-    fn list(&self) -> Result<Vec<Exercise>, RepositoryError>;
-    fn save(&self, exercise: &Exercise) -> Result<(), RepositoryError>;
-    fn find_by_name(&self, name: &ExerciseName) -> Result<Option<Exercise>, RepositoryError>;
+    fn list(&self) -> impl Future<Output = Result<Vec<Exercise>, RepositoryError>> + Send;
+    fn save(&self, exercise: &Exercise)
+    -> impl Future<Output = Result<(), RepositoryError>> + Send;
+    fn find_by_name(
+        &self,
+        name: &ExerciseName,
+    ) -> impl Future<Output = Result<Option<Exercise>, RepositoryError>> + Send;
 }
 
 #[derive(Debug, PartialEq)]
@@ -39,13 +43,16 @@ mod tests {
     struct RepositoryStub;
 
     impl ExerciseRepository for RepositoryStub {
-        fn list(&self) -> Result<Vec<Exercise>, RepositoryError> {
+        async fn list(&self) -> Result<Vec<Exercise>, RepositoryError> {
             Ok(Vec::new())
         }
-        fn find_by_name(&self, _: &ExerciseName) -> Result<Option<Exercise>, RepositoryError> {
+        async fn find_by_name(
+            &self,
+            _: &ExerciseName,
+        ) -> Result<Option<Exercise>, RepositoryError> {
             Ok(None)
         }
-        fn save(&self, _: &Exercise) -> Result<(), RepositoryError> {
+        async fn save(&self, _: &Exercise) -> Result<(), RepositoryError> {
             Ok(())
         }
     }
@@ -59,16 +66,16 @@ mod tests {
         )
     }
 
-    #[test]
-    fn stub_implements_repository() {
+    #[tokio::test]
+    async fn stub_implements_repository() {
         let id = ExerciseId::new(Uuid::from_u128(42));
         let name = ExerciseName::new("Snatch").unwrap();
         let exercise = Exercise::new(id, name);
 
-        assert!(RepositoryStub.list().unwrap().is_empty());
-        assert!(RepositoryStub.save(&exercise).is_ok());
+        assert!(RepositoryStub.list().await.unwrap().is_empty());
+        assert!(RepositoryStub.save(&exercise).await.is_ok());
 
         let name = ExerciseName::new("Deadlift").unwrap();
-        assert!(RepositoryStub.find_by_name(&name).unwrap().is_none())
+        assert!(RepositoryStub.find_by_name(&name).await.unwrap().is_none())
     }
 }
