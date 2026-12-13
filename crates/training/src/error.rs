@@ -44,4 +44,12 @@ mod tests {
             format!("invalid exercise name: {}", ExerciseNameError::Empty),
         )
     }
+
+    #[test]
+    fn repository_error_message_is_passed_through() {
+        assert_eq!(
+            TrainingError::Repository(RepositoryError::new("database is busy")).to_string(),
+            format!("repository error: {}", "database is busy"),
+        )
+    }
 }
