@@ -207,3 +207,8 @@ Format: one entry per concept, newest at the bottom.
 - Learned in: step 8 of PLAN.md (`TrainingError` from `RepositoryError` and `ExerciseNameError`)
 - Summary: `impl From<Source> for Target { fn from(value: Source) -> Self { ... } }` describes a conversion; for errors it usually wraps the inner error in the matching variant. `Source` is a type parameter, so it goes straight into the angle brackets. Every `From` gives `.into()` for free when the target type is clear. `From` is in the prelude. A pattern `_` stands for a value that is not needed.
 - Example: `impl From<RepositoryError> for TrainingError { fn from(error: RepositoryError) -> Self { Self::Repository(error) } }`
+
+## Generic functions with `&impl Trait` and the `?` operator
+- Learned in: step 8 of PLAN.md (`list_exercises` use case)
+- Summary: A parameter `&impl Trait` accepts a reference to any type that implements the trait; the function may only use the trait's methods. This is dependency injection without a framework: tests pass a stub, the program passes the real repository. `expr?` on a `Result` unwraps `Ok(value)`, and on `Err(error)` returns `Err(error.into())` from the function at once, converting with `From`; it only works in functions that return a `Result`. After `?` the value is unwrapped, so it must be wrapped again for the return: `Ok(exercises)`. A struct without fields is written `struct Name;` so that its name is also a value; `struct Name {}` needs `Name {}`.
+- Example: `let exercises = repository.list().await?; Ok(exercises)`
