@@ -1,15 +1,10 @@
-use crate::exercise::{Exercise, ExerciseName};
+use crate::exercise::Exercise;
 use std::fmt;
-use std::future::Future;
 
 pub trait ExerciseRepository {
     fn list(&self) -> impl Future<Output = Result<Vec<Exercise>, RepositoryError>> + Send;
     fn save(&self, exercise: &Exercise)
     -> impl Future<Output = Result<(), RepositoryError>> + Send;
-    fn find_by_name(
-        &self,
-        name: &ExerciseName,
-    ) -> impl Future<Output = Result<Option<Exercise>, RepositoryError>> + Send;
 }
 
 #[derive(Debug, PartialEq)]
@@ -38,19 +33,13 @@ mod tests {
     use uuid::Uuid;
 
     use super::*;
-    use crate::exercise::ExerciseId;
+    use crate::exercise::{ExerciseId, ExerciseName};
 
     struct RepositoryStub;
 
     impl ExerciseRepository for RepositoryStub {
         async fn list(&self) -> Result<Vec<Exercise>, RepositoryError> {
             Ok(Vec::new())
-        }
-        async fn find_by_name(
-            &self,
-            _: &ExerciseName,
-        ) -> Result<Option<Exercise>, RepositoryError> {
-            Ok(None)
         }
         async fn save(&self, _: &Exercise) -> Result<(), RepositoryError> {
             Ok(())
@@ -74,8 +63,5 @@ mod tests {
 
         assert!(RepositoryStub.list().await.unwrap().is_empty());
         assert!(RepositoryStub.save(&exercise).await.is_ok());
-
-        let name = ExerciseName::new("Deadlift").unwrap();
-        assert!(RepositoryStub.find_by_name(&name).await.unwrap().is_none())
     }
 }
