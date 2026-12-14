@@ -87,7 +87,7 @@ Deliberately left out for now: categories, muscle groups, equipment, renaming an
 ### Afterwards (not part of this plan)
 
 - Plan workouts from the pool: `Workout` with `scheduled_on` (calendar date) and sets of `ExerciseId`, `Reps`, `Option<Weight>` (grams). Needs a time crate (`jiff`, `time` or `chrono`).
-- SQLite adapter in `storage` (persistence across restarts).
+- SQLite adapter in `storage` (persistence across restarts). Add a `UNIQUE` constraint on the lowercased exercise name: the check in `add_exercise` cannot stop two concurrent adds of the same name.
 - Streamable HTTP transport with a bearer token for remote agents.
 - REST/JSON adapter in `api`.
 - Exercise attributes (category, muscle groups, equipment), renaming and deleting exercises.
