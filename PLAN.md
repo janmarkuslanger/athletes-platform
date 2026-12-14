@@ -73,12 +73,13 @@ Deliberately left out for now: categories, muscle groups, equipment, renaming an
 
 ### Milestone 3: adapters and end to end
 
-- [ ] **9. `crates/storage` with an in-memory adapter** — Concept: a second crate depending on the first, `Arc`, `RwLock`, `Eq` and `Hash` for map keys (D2).
+- [ ] **9. `crates/storage` with an in-memory adapter** — Concept: a second crate depending on the first (path dependency), `RwLock`, `Default` (D2).
+  The port only needs `list` and `save`, so a `RwLock<Vec<Exercise>>` is enough; no map, so no `Eq`/`Hash` yet. `Arc` for sharing the repository moves to step 11.
   Commit: `feat(storage): add in-memory ExerciseRepository`
 - [ ] **10. `crates/mcp` with two tools** — Concept: `serde` DTOs, mapping DTO → domain at the edge, `tokio`, macros (D6).
   Tools: `add_exercise`, `list_exercises`. Domain errors become MCP tool errors with a readable message.
   Commit: `feat(mcp): expose add_exercise and list_exercises`
-- [ ] **11. `crates/server` binary** — Concept: binary crates, `#[tokio::main]`, composition root, stdio transport (D7).
+- [ ] **11. `crates/server` binary** — Concept: binary crates, `#[tokio::main]`, composition root, `Arc` for sharing the repository, stdio transport (D7).
   Commit: `feat(server): wire training, storage and mcp over stdio`
 - [ ] **12. End-to-end check** — Concept: integration tests in `tests/`.
   An integration test that starts the MCP server in-process, calls `add_exercise`, then `list_exercises`. Then by hand: register the binary in Claude Code (`claude mcp add`) and add "Deadlift".
