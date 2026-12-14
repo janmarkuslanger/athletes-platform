@@ -222,3 +222,8 @@ Format: one entry per concept, newest at the bottom.
 - Learned in: step 8 of PLAN.md (uniqueness rule in `add_exercise`)
 - Summary: `for item in &list { ... }` visits every element by reference; without `&` the list would be moved into the loop. `return` inside the loop ends the whole function. `.to_lowercase()` returns a new lowercase `String`, so comparing both sides in lowercase ignores case. Order matters in a use case: validate and normalize the input first (cheap, and comparisons must use the trimmed value), then check rules against the repository, then save. The expected value in a test is fixed in advance and never derived from the result.
 - Example: `for exercise in &exercises { if exercise.name().as_str().to_lowercase() == name.as_str().to_lowercase() { return Err(...); } }`
+
+## Path dependencies between workspace crates
+- Learned in: step 9 of PLAN.md (`storage` depends on `training`)
+- Summary: A crate can depend on another crate in the same repo by path: `cargo add training --path crates/training -p storage` writes `training = { version = "0.1.0", path = "../training" }`, with the path relative to the dependent `Cargo.toml`. Dependencies point inward: `storage` knows `training`, never the other way round, because `training` only defines the port and uses `&impl ExerciseRepository` (dependency inversion). `cargo new --vcs none` avoids a nested Git repository, and `cargo new` adds the crate to the workspace `members`.
+- Example: `crates/storage/Cargo.toml`
