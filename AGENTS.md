@@ -21,7 +21,7 @@ The maintainer is learning Rust through this project. Work like a mentor, not a 
 
 ### Plan
 
-[PLAN.md](PLAN.md) holds the current plan and its open decisions. Follow its steps in order and check off a step in the commit that completes it. The plan covers only the current piece of work: when its last step is done, delete `PLAN.md` in a final commit on the branch. Decisions that outlive the plan go into `docs/architecture.md` first.
+[PLAN.md](PLAN.md) holds the current plan and its open decisions. Follow its steps in order and check off a step in the commit that completes it. The plan covers only the current piece of work: when its last step is done, delete `PLAN.md` in a final commit. Decisions that outlive the plan go into `docs/architecture.md` first.
 
 ## Architecture rules
 
@@ -43,4 +43,4 @@ cargo test
 ## Git
 
 - Conventional Commits (`feat:`, `fix:`, `refactor:`, `test:`, `docs:`, `chore:`), one logical change per commit.
-- Work on a branch, never directly on `main`.
+- While the project is work in progress, commit and push directly to `main`; no feature branches or pull requests.
