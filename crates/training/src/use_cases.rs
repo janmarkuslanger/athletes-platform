@@ -15,22 +15,6 @@ mod tests {
     use std::sync::Mutex;
     use uuid::Uuid;
 
-    struct StubRepository;
-
-    impl ExerciseRepository for StubRepository {
-        async fn list(&self) -> Result<Vec<Exercise>, RepositoryError> {
-            Ok(Vec::new())
-        }
-        async fn save(&self, _: &Exercise) -> Result<(), RepositoryError> {
-            Ok(())
-        }
-    }
-
-    #[tokio::test]
-    async fn list_exercises_returns_ok() {
-        assert!(list_exercises(&StubRepository).await.is_ok())
-    }
-
     struct FakeRepository {
         exercises: Mutex<Vec<Exercise>>,
     }
@@ -62,7 +46,7 @@ mod tests {
     }
 
     #[tokio::test]
-    async fn push_exercises() {
+    async fn list_exercises_returns_saved_exercises() {
         let repo = FakeRepository::new();
         let deadlift = create_exercise(48, "Deadlift");
         repo.save(&deadlift).await.unwrap();
@@ -73,6 +57,6 @@ mod tests {
         let benchpress = create_exercise(50, "Benchpress");
         repo.save(&benchpress).await.unwrap();
         let exercises = list_exercises(&repo).await.unwrap();
-        assert_eq!(exercises, vec![deadlift.clone(), benchpress.clone()]);
+        assert_eq!(exercises, vec![deadlift, benchpress]);
     }
 }
