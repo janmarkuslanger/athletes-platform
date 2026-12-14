@@ -1,4 +1,8 @@
-use crate::{error::TrainingError, exercise::Exercise, repository::ExerciseRepository};
+use crate::{
+    error::TrainingError,
+    exercise::{Exercise, ExerciseId, ExerciseName},
+    repository::ExerciseRepository,
+};
 
 pub async fn list_exercises(
     repository: &impl ExerciseRepository,
@@ -7,10 +11,21 @@ pub async fn list_exercises(
     Ok(exercises)
 }
 
+pub async fn add_exercise(
+    repository: &impl ExerciseRepository,
+    id: ExerciseId,
+    name: &str,
+) -> Result<Exercise, TrainingError> {
+    let name = ExerciseName::new(name)?;
+    let exercise = Exercise::new(id, name);
+    repository.save(&exercise).await?;
+    Ok(exercise)
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::exercise::{ExerciseId, ExerciseName};
+    use crate::exercise::{ExerciseId, ExerciseName, ExerciseNameError};
     use crate::repository::RepositoryError;
     use std::sync::Mutex;
     use uuid::Uuid;
@@ -58,5 +73,29 @@ mod tests {
         repo.save(&benchpress).await.unwrap();
         let exercises = list_exercises(&repo).await.unwrap();
         assert_eq!(exercises, vec![deadlift, benchpress]);
+    }
+
+    #[tokio::test]
+    async fn add_correct_exercise() {
+        let repo = FakeRepository::new();
+        let id = ExerciseId::new(Uuid::from_u128(48));
+        let exercise = add_exercise(&repo, id, "Deadlift").await.unwrap();
+        assert_eq!(exercise.id(), id);
+        assert_eq!(exercise.name().as_str(), "Deadlift");
+        let exercises = list_exercises(&repo).await.unwrap();
+        assert_eq!(exercises.len(), 1);
+    }
+
+    #[tokio::test]
+    async fn add_empty_exercise_shows_error() {
+        let repo = FakeRepository::new();
+        let id = ExerciseId::new(Uuid::from_u128(48));
+        let result = add_exercise(&repo, id, "").await;
+        assert_eq!(
+            result,
+            Err(TrainingError::InvalidExerciseName(ExerciseNameError::Empty))
+        );
+        let exercises = list_exercises(&repo).await.unwrap();
+        assert_eq!(exercises.len(), 0);
     }
 }
