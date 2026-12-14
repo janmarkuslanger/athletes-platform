@@ -66,7 +66,7 @@ Deliberately left out for now: categories, muscle groups, equipment, renaming an
   Methods return `Result<_, RepositoryError>` because SQLite follows soon: `save(&Exercise) -> Result<(), _>`, `list() -> Result<Vec<Exercise>, _>`. `find_by_name` was added and is removed again in step 8, because the uniqueness rule uses `list()`. `RepositoryError` is defined in `training` and carries a readable message; adapters map their own errors into it.
   Commit: `feat(training): add ExerciseRepository port`
 - **7. (merged into step 8)**
-- [ ] **8. Use cases `AddExercise` and `ListExercises`** — Concept: generics and trait bounds, dependency injection without a framework, a rule that needs the repository (unique names), `From` and the `?` operator, a fake repository in the test module (interior mutability with `Mutex`).
+- [x] **8. Use cases `AddExercise` and `ListExercises`** — Concept: generics and trait bounds, dependency injection without a framework, a rule that needs the repository (unique names), `From` and the `?` operator, a fake repository in the test module (interior mutability with `Mutex`).
   Use cases are generic async functions in `crates/training/src/use_cases.rs` that take `&impl ExerciseRepository`. `add_exercise` receives the new `ExerciseId` from its caller (decided: the adapter generates the UUIDv7). `TrainingError` gets variants for repository errors and for a duplicate exercise name.
   Micro-steps: remove `find_by_name`; `TrainingError::Repository` with `From`; `list_exercises` with generics and `?`; fake repository with `Mutex`; `add_exercise` with the uniqueness rule.
   Commit: `feat(training): add AddExercise and ListExercises use cases`

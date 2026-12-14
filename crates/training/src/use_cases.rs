@@ -17,6 +17,15 @@ pub async fn add_exercise(
     name: &str,
 ) -> Result<Exercise, TrainingError> {
     let name = ExerciseName::new(name)?;
+    let exercises = list_exercises(repository).await?;
+    for exercise in &exercises {
+        if exercise.name().as_str().to_lowercase() == name.as_str().to_lowercase() {
+            return Err(TrainingError::DuplicateExerciseName(
+                exercise.name().clone(),
+            ));
+        }
+    }
+
     let exercise = Exercise::new(id, name);
     repository.save(&exercise).await?;
     Ok(exercise)
@@ -97,5 +106,43 @@ mod tests {
         );
         let exercises = list_exercises(&repo).await.unwrap();
         assert_eq!(exercises.len(), 0);
+    }
+
+    #[tokio::test]
+    async fn add_exact_duplicated_exercise_shows_error() {
+        let repo = FakeRepository::new();
+        let id = ExerciseId::new(Uuid::from_u128(48));
+        let result = add_exercise(&repo, id, "Deadlift").await;
+        let exercises = list_exercises(&repo).await.unwrap();
+        assert!(&result.is_ok());
+        assert_eq!(exercises.len(), 1);
+
+        let id = ExerciseId::new(Uuid::from_u128(40));
+        let result = add_exercise(&repo, id, "Deadlift").await;
+        assert_eq!(
+            result,
+            Err(TrainingError::DuplicateExerciseName(
+                ExerciseName::new("Deadlift").unwrap()
+            ))
+        );
+    }
+
+    #[tokio::test]
+    async fn add_different_duplicated_exercise_shows_error() {
+        let repo = FakeRepository::new();
+        let id = ExerciseId::new(Uuid::from_u128(48));
+        let result = add_exercise(&repo, id, "Deadlift").await;
+        let exercises = list_exercises(&repo).await.unwrap();
+        assert!(&result.is_ok());
+        assert_eq!(exercises.len(), 1);
+
+        let id = ExerciseId::new(Uuid::from_u128(40));
+        let result = add_exercise(&repo, id, "        deadlift ").await;
+        assert_eq!(
+            result,
+            Err(TrainingError::DuplicateExerciseName(
+                ExerciseName::new("Deadlift").unwrap()
+            ))
+        );
     }
 }
