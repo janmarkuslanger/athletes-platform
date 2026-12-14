@@ -22,7 +22,7 @@ impl fmt::Display for ExerciseNameError {
 
 impl std::error::Error for ExerciseNameError {}
 
-#[derive(Debug, PartialEq)]
+#[derive(Debug, PartialEq, Clone)]
 pub struct ExerciseName(String);
 
 impl ExerciseName {
@@ -66,7 +66,7 @@ impl fmt::Display for ExerciseId {
     }
 }
 
-#[derive(Debug)]
+#[derive(Debug, PartialEq, Clone)]
 pub struct Exercise {
     id: ExerciseId,
     name: ExerciseName,
