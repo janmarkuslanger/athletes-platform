@@ -1,4 +1,4 @@
-use crate::exercise::ExerciseNameError;
+use crate::exercise::{ExerciseName, ExerciseNameError};
 use crate::repository::RepositoryError;
 use std::fmt;
 
@@ -6,6 +6,7 @@ use std::fmt;
 pub enum TrainingError {
     InvalidExerciseName(ExerciseNameError),
     Repository(RepositoryError),
+    DuplicateExerciseName(ExerciseName),
 }
 
 impl fmt::Display for TrainingError {
@@ -16,6 +17,9 @@ impl fmt::Display for TrainingError {
             }
             TrainingError::Repository(error) => {
                 write!(f, "{}", error)
+            }
+            TrainingError::DuplicateExerciseName(name) => {
+                write!(f, "exercise already exists: {}", name.as_str())
             }
         }
     }
@@ -38,7 +42,7 @@ mod tests {
     use super::*;
 
     #[test]
-    fn display_correct_error_message() {
+    fn display_invalid_name_error_message() {
         assert_eq!(
             TrainingError::InvalidExerciseName(ExerciseNameError::Empty).to_string(),
             format!("invalid exercise name: {}", ExerciseNameError::Empty),
@@ -50,6 +54,15 @@ mod tests {
         assert_eq!(
             TrainingError::Repository(RepositoryError::new("database is busy")).to_string(),
             format!("repository error: {}", "database is busy"),
+        )
+    }
+
+    #[test]
+    fn display_duplicated_name_error_message() {
+        assert_eq!(
+            TrainingError::DuplicateExerciseName(ExerciseName::new("Deadlift").unwrap())
+                .to_string(),
+            "exercise already exists: Deadlift",
         )
     }
 }
