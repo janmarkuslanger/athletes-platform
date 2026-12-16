@@ -227,3 +227,8 @@ Format: one entry per concept, newest at the bottom.
 - Learned in: step 9 of PLAN.md (`storage` depends on `training`)
 - Summary: A crate can depend on another crate in the same repo by path: `cargo add training --path crates/training -p storage` writes `training = { version = "0.1.0", path = "../training" }`, with the path relative to the dependent `Cargo.toml`. Dependencies point inward: `storage` knows `training`, never the other way round, because `training` only defines the port and uses `&impl ExerciseRepository` (dependency inversion). `cargo new --vcs none` avoids a nested Git repository, and `cargo new` adds the crate to the workspace `members`.
 - Example: `crates/storage/Cargo.toml`
+
+## `RwLock`, `Default` and errors in adapters
+- Learned in: step 9 of PLAN.md (`InMemoryExerciseRepository` in `crates/storage`)
+- Summary: `RwLock<T>` allows many readers at once (`.read()`) or one writer (`.write()`); it fits stores that are read more often than written. `#[derive(Default)]` gives a type a sensible start value via `Type::default()`; Clippy expects `Default` instead of a parameterless `new()`. Production adapters never `.unwrap()` a lock: a poisoned lock becomes a `RepositoryError` through `match`. A `match` as the last expression of a function is already the return value, so its arms need no `return`; inside a `let`, an arm needs `return` to leave the function early.
+- Example: `match self.exercises.read() { Ok(exercises) => Ok(exercises.clone()), Err(error) => Err(RepositoryError::new(&error.to_string())) }`

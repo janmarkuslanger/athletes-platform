@@ -5,3 +5,7 @@ edition = "2024"
 
 [dependencies]
 training = { version = "0.1.0", path = "../training" }
+
+[dev-dependencies]
+tokio = { version = "1.54.2", features = ["macros", "rt"] }
+uuid = "1.29.3"
