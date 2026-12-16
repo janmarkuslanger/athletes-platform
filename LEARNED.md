@@ -150,7 +150,7 @@ Format: one entry per concept, newest at the bottom.
 
 ## External crates, `cargo add` and features
 - Learned in: step 3 of PLAN.md (adding `uuid` to `training`)
-- Summary: Crates from crates.io are listed under `[dependencies]`; `cargo add <crate> -p <member>` adds the current version to one workspace member. `"1.29.3"` means 1.29.3 or newer below 2.0; `Cargo.lock` pins the exact version. Features switch optional parts of a crate on; parts that are off are not compiled. `Cargo.lock` also lists dependencies for features and platforms that are not built; `cargo tree` shows what is actually compiled.
+- Summary: Crates from crates.io are listed under `[dependencies]`; `cargo add <crate> -p <member>` adds the current version to one workspace member. `"1.29.3"` means 1.29.3 or newer below 2.0; `Cargo.lock` pins the exact version. Features switch optional parts of a crate on; parts that are off are not compiled. Default features are on unless `--no-default-features` (`default-features = false`) turns them off; then only the listed features are active. `cargo tree -p <crate> -i <dep>` shows who pulls a dependency in. `Cargo.lock` also lists dependencies for features and platforms that are not built; `cargo tree` shows what is actually compiled.
 - Example: `cargo add uuid -p training` (no features: `training` never generates IDs)
 
 ## Using types from an external crate
