@@ -11,4 +11,5 @@ training = { version = "0.1.0", path = "../training" }
 uuid = { version = "1.29.3", features = ["v7"] }
 
 [dev-dependencies]
+storage = { path = "../storage" }
 tokio = { version = "1.54.2", features = ["macros", "rt"] }
