@@ -66,6 +66,12 @@ impl fmt::Display for ExerciseId {
     }
 }
 
+impl fmt::Display for ExerciseName {
+    fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
+        write!(f, "{}", self.0)
+    }
+}
+
 #[derive(Debug, PartialEq, Clone)]
 pub struct Exercise {
     id: ExerciseId,
@@ -138,6 +144,13 @@ mod tests {
         let uuid = Uuid::from_u128(42);
         let exercise_id = ExerciseId::new(uuid);
         assert_eq!(exercise_id.to_string(), uuid.to_string());
+    }
+
+    #[test]
+    fn display_method_is_same_for_exercise_name() {
+        let name = "Deadlift";
+        let exercise_name = ExerciseName::new(name);
+        assert_eq!(exercise_name.unwrap().to_string(), name);
     }
 
     #[test]
