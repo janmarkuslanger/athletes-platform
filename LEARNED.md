@@ -232,3 +232,8 @@ Format: one entry per concept, newest at the bottom.
 - Learned in: step 9 of PLAN.md (`InMemoryExerciseRepository` in `crates/storage`)
 - Summary: `RwLock<T>` allows many readers at once (`.read()`) or one writer (`.write()`); it fits stores that are read more often than written. `#[derive(Default)]` gives a type a sensible start value via `Type::default()`; Clippy expects `Default` instead of a parameterless `new()`. Production adapters never `.unwrap()` a lock: a poisoned lock becomes a `RepositoryError` through `match`. A `match` as the last expression of a function is already the return value, so its arms need no `return`; inside a `let`, an arm needs `return` to leave the function early.
 - Example: `match self.exercises.read() { Ok(exercises) => Ok(exercises.clone()), Err(error) => Err(RepositoryError::new(&error.to_string())) }`
+
+## DTOs with `serde` and `schemars`, doc comments
+- Learned in: step 10 of PLAN.md (`crates/mcp/src/dto.rs`)
+- Summary: DTOs are plain types at the edge that describe the JSON going in and out, so the domain stays free of `serde` and the JSON contract stays stable. `#[derive(Deserialize)]` reads JSON into a struct (incoming), `#[derive(Serialize)]` writes it (outgoing); field names become JSON keys. `#[derive(JsonSchema)]` from `schemars` describes the input for the agent, and `///` doc comments become the descriptions in that schema; `//` comments do not. Rules belong on the input DTO. A conversion that only reads takes a reference: `impl From<&Exercise> for ExerciseResponse`, called with `ExerciseResponse::from(&exercise)`.
+- Example: `/// Request to add a new exercise to the pool. #[derive(Deserialize, JsonSchema)] pub struct AddExerciseRequest { pub name: String }`
