@@ -27,7 +27,7 @@ agent ──MCP (stdio)──▶ mcp ──▶ training use cases ──▶ Exer
 | D2 | Storage for the skeleton | In-memory adapter first, SQLite as the next milestone | Fewer new concepts at once; data is lost on restart until SQLite lands. | step 9 |
 | D3 | ID crate | `uuid` in `training` without the `v7` feature; IDs are generated outside the domain (decided) | Already decided (UUIDv7); only the crate is new and needs approval plus `cargo audit`. | step 3 |
 | D5 | Error types | Hand-written `Display` + `std::error::Error`, no `thiserror` for now (decided) | Hand-written teaches the traits; `thiserror` removes boilerplate and can replace it later. | step 5 |
-| D6 | MCP SDK | `rmcp` (official Rust MCP SDK) with `tokio`, `serde`, `schemars` | Official and maintained; brings macros and async. | step 10 |
+| D6 | MCP SDK | `rmcp` 3.x without default features (`base64`, `macros`, `server`, `transport-io`), with `tokio`, `serde`, `schemars` (decided) | Official and maintained; brings macros and async. Default features pull in `chrono` (RUSTSEC-2026-0543, unmaintained), so they stay off. A hand-written JSON-RPC server can replace it later. | step 10 |
 | D7 | MCP transport | stdio first (local, no auth); Streamable HTTP + bearer token later | stdio is the simplest to wire and to test from an MCP client. | step 11 |
 
 Decided:
@@ -77,7 +77,8 @@ Deliberately left out for now: categories, muscle groups, equipment, renaming an
   The port only needs `list` and `save`, so a `RwLock<Vec<Exercise>>` is enough; no map, so no `Eq`/`Hash` yet. `Arc` for sharing the repository moves to step 11.
   Commit: `feat(storage): add in-memory ExerciseRepository`
 - [ ] **10. `crates/mcp` with two tools** — Concept: `serde` DTOs, mapping DTO → domain at the edge, `tokio`, macros (D6).
-  Tools: `add_exercise`, `list_exercises`. Domain errors become MCP tool errors with a readable message.
+  Tools: `add_exercise`, `list_exercises`. Domain errors become MCP tool errors with a readable message. The MCP server generates new IDs as UUIDv7 (`uuid` with feature `v7` in `mcp`).
+  Micro-steps: crate and dependencies; DTOs with `serde` and `schemars`; server struct with `list_exercises` tool (`Arc`, generic struct, `rmcp` macros); `add_exercise` tool with UUIDv7 and error mapping.
   Commit: `feat(mcp): expose add_exercise and list_exercises`
 - [ ] **11. `crates/server` binary** — Concept: binary crates, `#[tokio::main]`, composition root, `Arc` for sharing the repository, stdio transport (D7).
   Commit: `feat(server): wire training, storage and mcp over stdio`
