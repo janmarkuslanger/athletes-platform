@@ -24,10 +24,10 @@ agent ──MCP (stdio)──▶ mcp ──▶ training ──▶ ExerciseReposi
 ## Steps
 
 - [x] **1. Dependencies** — `sqlx` in `storage`, `uuid` as a normal dependency of `storage` (rows are parsed back into IDs).
-- [ ] **2. Migration** — Concept: SQL `CREATE TABLE`, migrations. `crates/storage/migrations/0001_create_exercises.sql`.
-- [ ] **3. `storage::sqlite::connect` and `SqliteExerciseRepository::new`** — Concept: connection pool, builder pattern, running migrations. One `connect(path)` per database builds the pool and runs all migrations; every SQLite repository gets a clone of the pool via `new(pool)`, so later repositories share it. Test against `:memory:`.
-- [ ] **4. Tooling for checked queries** — install `sqlx-cli` (SQLite only), a local dev database `dev.db` from the migrations, `DATABASE_URL` in a Git-ignored `.env`, `*.db` and `.sqlx/` in `.gitignore`, setup in the README.
-- [ ] **5. `save` and `list`** — Concept: `sqlx::query!` with parameters, mapping rows back to domain types (`Uuid::parse_str`, `ExerciseName::new`), mapping `sqlx` errors into `RepositoryError`. Tests: saved exercises come back in creation order; a duplicate name (other case) is rejected by the database.
+- [x] **2. Migration** — Concept: SQL `CREATE TABLE`, migrations. `crates/storage/migrations/0001_create_exercises.sql`.
+- [x] **3. `storage::sqlite::connect` and `SqliteExerciseRepository::new`** — Concept: connection pool, builder pattern, running migrations. One `connect(path)` per database builds the pool and runs all migrations; every SQLite repository gets a clone of the pool via `new(pool)`, so later repositories share it. Test against `:memory:`.
+- [x] **4. Tooling for checked queries** — install `sqlx-cli` (SQLite only), a local dev database `dev.db` from the migrations, `DATABASE_URL` in a Git-ignored `.env`, `*.db` and `.sqlx/` in `.gitignore`, setup in the README.
+- [x] **5. `save` and `list`** — Concept: `sqlx::query!` with parameters, mapping rows back to domain types (`Uuid::parse_str`, `ExerciseName::new`), mapping `sqlx` errors into `RepositoryError`. Tests: saved exercises come back in creation order; a duplicate name (other case) is rejected by the database.
 - [ ] **6. Wire SQLite in `server`** — Concept: environment variables with `std::env::var`, default values.
 - [ ] **7. Check by hand** — add "Deadlift" through Claude Code, restart the session, list again: the exercise is still there.
 
