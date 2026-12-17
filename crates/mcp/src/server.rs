@@ -6,6 +6,8 @@ use rmcp::{
     handler::server::{router::tool::ToolRouter, wrapper::Parameters},
     tool, tool_handler, tool_router,
 };
+use rmcp::{ServiceExt, transport::stdio};
+use std::error::Error;
 use training::exercise::ExerciseId;
 use training::repository::ExerciseRepository;
 use uuid::Uuid;
@@ -56,6 +58,14 @@ impl<R: ExerciseRepository + Send + Sync + 'static> McpServer<R> {
 
 #[tool_handler(router = self.tool_router)]
 impl<R: ExerciseRepository + Send + Sync + 'static> ServerHandler for McpServer<R> {}
+
+impl<R: ExerciseRepository + Send + Sync + 'static> McpServer<R> {
+    pub async fn serve_stdio(self) -> Result<(), Box<dyn Error>> {
+        let running = self.serve(stdio()).await?;
+        running.waiting().await?;
+        Ok(())
+    }
+}
 
 #[cfg(test)]
 mod tests {

@@ -247,3 +247,8 @@ Format: one entry per concept, newest at the bottom.
 - Learned in: step 10 of PLAN.md (`add_exercise` tool in `McpServer`)
 - Summary: A tool receives its input as `Parameters(request): Parameters<Dto>`; the pattern unpacks the tuple struct right in the parameter list, like `Ok(name)` in a `match`. New IDs are created at the edge with `Uuid::now_v7()` and handed to the domain. `&*self.repository` is needed because the use case takes the generic `&impl ExerciseRepository`, where Rust does not deref through the `Arc` on its own. `unwrap_err()` needs the success type to be `Debug`; `.err()` turns a `Result` into an `Option` of the error, so `.err().unwrap()` works without that.
 - Example: `let exercise = training::use_cases::add_exercise(&*self.repository, id, &name).await.map_err(|error| error.to_string())?;`
+
+## `Box<dyn Error>`, `self` by value and stdio
+- Learned in: step 11 of PLAN.md (`McpServer::serve_stdio`)
+- Summary: `Box<dyn Error>` holds any error type that implements `Error` (`dyn` = some type with this trait, `Box` = on the heap with a fixed size); `?` converts every such error into it. It fits code that only passes errors on or prints them; callers that must distinguish errors get an own enum. A method taking `self` without `&` consumes the value. A type can have several `impl` blocks. Over stdio, stdout belongs to the protocol: a `println!` would break it, so human output goes to stderr with `eprintln!`. Method names start with a verb that says what happens.
+- Example: `pub async fn serve_stdio(self) -> Result<(), Box<dyn Error>> { let running = self.serve(stdio()).await?; running.waiting().await?; Ok(()) }`
