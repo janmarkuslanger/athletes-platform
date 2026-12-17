@@ -24,7 +24,7 @@ agent ──MCP (stdio)──▶ mcp ──▶ training ──▶ ExerciseReposi
 
 - [x] **1. Dependencies** — `sqlx` in `storage`, `uuid` as a normal dependency of `storage` (rows are parsed back into IDs).
 - [ ] **2. Migration** — Concept: SQL `CREATE TABLE`, migrations. `crates/storage/migrations/0001_create_exercises.sql`.
-- [ ] **3. `SqliteExerciseRepository::connect`** — Concept: connection pool, async constructor returning `Result`, running migrations. Test against `sqlite::memory:`.
+- [ ] **3. `storage::sqlite::connect` and `SqliteExerciseRepository::new`** — Concept: connection pool, builder pattern, running migrations. One `connect(path)` per database builds the pool and runs all migrations; every SQLite repository gets a clone of the pool via `new(pool)`, so later repositories share it. Test against `:memory:`.
 - [ ] **4. `save` and `list`** — Concept: `sqlx::query` with `bind`, mapping rows back to domain types (`Uuid::parse_str`, `ExerciseName::new`), mapping `sqlx` errors into `RepositoryError`. Tests: saved exercises come back in creation order; a duplicate name (other case) is rejected by the database.
 - [ ] **5. Wire SQLite in `server`** — Concept: environment variables with `std::env::var`, default values. `*.db` in `.gitignore`.
 - [ ] **6. Check by hand** — add "Deadlift" through Claude Code, restart the session, list again: the exercise is still there.
