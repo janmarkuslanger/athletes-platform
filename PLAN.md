@@ -83,7 +83,7 @@ Deliberately left out for now: categories, muscle groups, equipment, renaming an
 - [x] **11. `crates/server` binary** — Concept: binary crates, `#[tokio::main]`, composition root, `Arc` for sharing the repository, stdio transport (D7).
   Commit: `feat(server): wire training, storage and mcp over stdio`
 - [ ] **12. End-to-end check** — Concept: integration tests in `tests/`.
-  An integration test that starts the MCP server in-process, calls `add_exercise`, then `list_exercises`. Then by hand: register the binary in Claude Code (`claude mcp add`) and add "Deadlift".
+  An integration test that starts the MCP server in-process and checks over MCP that it offers `add_exercise` and `list_exercises` (decided: tool calls and rules are covered by the unit tests, so the end-to-end test only checks the wiring). Then by hand: register the binary in Claude Code (`claude mcp add`) and add "Deadlift".
   Commit: `test(mcp): add end-to-end test for the exercise pool`
 
 ### Afterwards (not part of this plan)
