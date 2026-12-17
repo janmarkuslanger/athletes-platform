@@ -257,3 +257,8 @@ Format: one entry per concept, newest at the bottom.
 - Learned in: step 11 of PLAN.md (`crates/server`)
 - Summary: `cargo new --bin` creates a binary crate: `src/main.rs` with `fn main`, built into an executable in `target/debug/`. `#[tokio::main]` starts the executor so `main` can be `async`; `tokio` is a normal dependency here (feature `rt-multi-thread`), not a dev-dependency. `main` may return `Result<(), Box<dyn Error>>`: on `Err` Rust prints the error and exits with a failure code. The binary is the composition root: the only place that picks the concrete repository and wires the adapters.
 - Example: `let server = McpServer::new(Arc::new(InMemoryExerciseRepository::default())); server.serve_stdio().await`
+
+## Integration tests, `tokio::spawn` and `move`
+- Learned in: step 12 of PLAN.md (`crates/mcp/tests/end_to_end.rs`)
+- Summary: Files in a crate's `tests/` folder are integration tests: each is its own crate that sees only the `pub` API (`use mcp::...`) and needs no `#[cfg(test)]`. A crate can list the same dependency again under `[dev-dependencies]` with extra features (here `rmcp` with `client`); they only apply when testing. `tokio::io::duplex` connects server and client in memory instead of stdin/stdout. `tokio::spawn(async move { ... })` runs a task alongside; `move` makes the block own the values it uses, because the task may outlive the surrounding code. `()` works as a minimal MCP client. Unordered results are sorted before comparing.
+- Example: `tokio::spawn(async move { let running = server.serve(server_side).await.unwrap(); running.waiting().await.unwrap(); });`

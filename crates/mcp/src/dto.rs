@@ -11,7 +11,7 @@ pub struct AddExerciseRequest {
 }
 
 /// An exercise in the pool.
-#[derive(Debug, Serialize, JsonSchema, PartialEq)]
+#[derive(Debug, Serialize, Deserialize, JsonSchema, PartialEq)]
 pub struct ExerciseResponse {
     /// ID of the exercise.
     pub id: String,
