@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="docs/assets/logo.svg" alt="athletes-platform logo: an athlete in a deep snatch position" width="160">
+</p>
+
 # athletes-platform
 
 A self-hosted platform for a single athlete to manage training, nutrition and health in one place: plan and log workouts, track what you eat and keep an eye on your health data. Each instance belongs to one athlete, and your data stays on your own machine.
