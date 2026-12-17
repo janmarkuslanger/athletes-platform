@@ -76,7 +76,7 @@ Deliberately left out for now: categories, muscle groups, equipment, renaming an
 - [x] **9. `crates/storage` with an in-memory adapter** — Concept: a second crate depending on the first (path dependency), `RwLock`, `Default` (D2).
   The port only needs `list` and `save`, so a `RwLock<Vec<Exercise>>` is enough; no map, so no `Eq`/`Hash` yet. `Arc` for sharing the repository moves to step 11.
   Commit: `feat(storage): add in-memory ExerciseRepository`
-- [ ] **10. `crates/mcp` with two tools** — Concept: `serde` DTOs, mapping DTO → domain at the edge, `tokio`, macros (D6).
+- [x] **10. `crates/mcp` with two tools** — Concept: `serde` DTOs, mapping DTO → domain at the edge, `tokio`, macros (D6).
   Tools: `add_exercise`, `list_exercises`. Domain errors become MCP tool errors with a readable message. The MCP server generates new IDs as UUIDv7 (`uuid` with feature `v7` in `mcp`).
   Micro-steps: crate and dependencies; DTOs with `serde` and `schemars`; server struct with `list_exercises` tool (`Arc`, generic struct, `rmcp` macros); `add_exercise` tool with UUIDv7 and error mapping.
   Commit: `feat(mcp): expose add_exercise and list_exercises`

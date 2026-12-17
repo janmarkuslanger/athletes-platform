@@ -1,10 +1,14 @@
 use std::sync::Arc;
 
-use crate::dto::ExerciseResponse;
+use crate::dto::{AddExerciseRequest, ExerciseResponse};
 use rmcp::{
-    Json, ServerHandler, handler::server::router::tool::ToolRouter, tool, tool_handler, tool_router,
+    Json, ServerHandler,
+    handler::server::{router::tool::ToolRouter, wrapper::Parameters},
+    tool, tool_handler, tool_router,
 };
+use training::exercise::ExerciseId;
 use training::repository::ExerciseRepository;
+use uuid::Uuid;
 
 pub struct McpServer<R: ExerciseRepository + Send + Sync + 'static> {
     repository: Arc<R>,
@@ -33,6 +37,20 @@ impl<R: ExerciseRepository + Send + Sync + 'static> McpServer<R> {
         }
 
         Ok(Json(response))
+    }
+
+    /// Add an exercise to the pool.
+    #[tool]
+    pub async fn add_exercise(
+        &self,
+        Parameters(request): Parameters<AddExerciseRequest>,
+    ) -> Result<Json<ExerciseResponse>, String> {
+        let name = request.name;
+        let id = ExerciseId::new(Uuid::now_v7());
+        let exercise = training::use_cases::add_exercise(&*self.repository, id, &name)
+            .await
+            .map_err(|error| error.to_string())?;
+        Ok(Json(ExerciseResponse::from(&exercise)))
     }
 }
 
@@ -63,5 +81,43 @@ mod tests {
                 name: String::from("Squat")
             }]
         );
+    }
+
+    #[tokio::test]
+    async fn adding_one_exercise() {
+        let repo = InMemoryExerciseRepository::default();
+        let server = McpServer::new(Arc::new(repo));
+
+        let request = AddExerciseRequest {
+            name: "Squat".to_string(),
+        };
+        let response = server.add_exercise(Parameters(request)).await.unwrap().0;
+        assert_eq!(response.name, "Squat");
+
+        let exercises = server.list_exercises().await.unwrap().0;
+        assert_eq!(exercises, vec![response]);
+    }
+
+    #[tokio::test]
+    async fn adding_two_exercises_fails() {
+        let repo = InMemoryExerciseRepository::default();
+        let server = McpServer::new(Arc::new(repo));
+
+        server
+            .add_exercise(Parameters(AddExerciseRequest {
+                name: "Squat".to_string(),
+            }))
+            .await
+            .unwrap();
+
+        let error = server
+            .add_exercise(Parameters(AddExerciseRequest {
+                name: "Squat".to_string(),
+            }))
+            .await
+            .err()
+            .unwrap();
+
+        assert_eq!(error, "exercise already exists: Squat");
     }
 }
