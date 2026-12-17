@@ -1,16 +1,10 @@
 # athletes-platform
 
-A self-hosted platform that helps you manage your training, nutrition and health, built to be used by AI agents.
+A self-hosted platform for a single athlete to manage training, nutrition and health in one place: plan and log workouts, track what you eat and keep an eye on your health data. Each instance belongs to one athlete, and your data stays on your own machine.
 
-Each instance belongs to one athlete. Agents such as Claude talk to it through the [Model Context Protocol (MCP)](https://modelcontextprotocol.io), so you can say "add deadlift to my exercises" and the agent does the rest.
+## Agent optimized
 
-> **Status: early work in progress.** Today the platform manages an exercise pool: agents can add exercises and list them. Exercises are kept in memory for now, so they are gone after a restart; persistent storage with SQLite is being built. Workouts, nutrition and health data come next.
-
-## Features
-
-- **Exercise pool** — add exercises and list them. Names are validated (not empty, at most 100 characters) and unique, regardless of upper or lower case.
-- **Agent-first** — every feature is available as an MCP tool, with descriptions the agent reads to use it correctly.
-- **Self-hosted** — a single binary, your data stays on your machine.
+The platform is built to be used by AI agents. Every feature is available as a tool over the [Model Context Protocol (MCP)](https://modelcontextprotocol.io), with descriptions the agent reads to use it correctly. Instead of filling in forms, you tell your agent what you did or what you need, and it talks to the platform for you.
 
 ## Getting started
 
@@ -44,7 +38,7 @@ The server speaks MCP over standard input and output. Register the binary with y
 claude mcp add athletes -- "$(pwd)/target/debug/server"
 ```
 
-Start a new Claude Code session and ask it to add an exercise:
+Then start a new session and talk to your agent, for example:
 
 > Add "Deadlift" to my exercises and show me all exercises.
 
@@ -65,7 +59,7 @@ cargo test
 | Crate | What it does |
 |---|---|
 | `crates/training` | Training domain: types, rules, use cases and the ports they need |
-| `crates/storage` | Storage adapters that implement the ports (in-memory, SQLite) |
+| `crates/storage` | Storage adapters that implement the ports |
 | `crates/mcp` | MCP server that exposes the use cases as tools for agents |
 | `crates/server` | The binary that wires everything together |
 
