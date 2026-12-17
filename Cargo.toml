@@ -1,3 +1,3 @@
 [workspace]
-members = ["crates/mcp","crates/storage","crates/training"]
+members = ["crates/mcp", "crates/server","crates/storage","crates/training"]
 resolver = "3"

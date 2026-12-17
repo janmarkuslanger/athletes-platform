@@ -80,7 +80,7 @@ Deliberately left out for now: categories, muscle groups, equipment, renaming an
   Tools: `add_exercise`, `list_exercises`. Domain errors become MCP tool errors with a readable message. The MCP server generates new IDs as UUIDv7 (`uuid` with feature `v7` in `mcp`).
   Micro-steps: crate and dependencies; DTOs with `serde` and `schemars`; server struct with `list_exercises` tool (`Arc`, generic struct, `rmcp` macros); `add_exercise` tool with UUIDv7 and error mapping.
   Commit: `feat(mcp): expose add_exercise and list_exercises`
-- [ ] **11. `crates/server` binary** — Concept: binary crates, `#[tokio::main]`, composition root, `Arc` for sharing the repository, stdio transport (D7).
+- [x] **11. `crates/server` binary** — Concept: binary crates, `#[tokio::main]`, composition root, `Arc` for sharing the repository, stdio transport (D7).
   Commit: `feat(server): wire training, storage and mcp over stdio`
 - [ ] **12. End-to-end check** — Concept: integration tests in `tests/`.
   An integration test that starts the MCP server in-process, calls `add_exercise`, then `list_exercises`. Then by hand: register the binary in Claude Code (`claude mcp add`) and add "Deadlift".

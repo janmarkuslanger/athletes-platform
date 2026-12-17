@@ -252,3 +252,8 @@ Format: one entry per concept, newest at the bottom.
 - Learned in: step 11 of PLAN.md (`McpServer::serve_stdio`)
 - Summary: `Box<dyn Error>` holds any error type that implements `Error` (`dyn` = some type with this trait, `Box` = on the heap with a fixed size); `?` converts every such error into it. It fits code that only passes errors on or prints them; callers that must distinguish errors get an own enum. A method taking `self` without `&` consumes the value. A type can have several `impl` blocks. Over stdio, stdout belongs to the protocol: a `println!` would break it, so human output goes to stderr with `eprintln!`. Method names start with a verb that says what happens.
 - Example: `pub async fn serve_stdio(self) -> Result<(), Box<dyn Error>> { let running = self.serve(stdio()).await?; running.waiting().await?; Ok(()) }`
+
+## Binary crates, `#[tokio::main]` and the composition root
+- Learned in: step 11 of PLAN.md (`crates/server`)
+- Summary: `cargo new --bin` creates a binary crate: `src/main.rs` with `fn main`, built into an executable in `target/debug/`. `#[tokio::main]` starts the executor so `main` can be `async`; `tokio` is a normal dependency here (feature `rt-multi-thread`), not a dev-dependency. `main` may return `Result<(), Box<dyn Error>>`: on `Err` Rust prints the error and exits with a failure code. The binary is the composition root: the only place that picks the concrete repository and wires the adapters.
+- Example: `let server = McpServer::new(Arc::new(InMemoryExerciseRepository::default())); server.serve_stdio().await`
