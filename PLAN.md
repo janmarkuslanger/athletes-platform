@@ -14,7 +14,7 @@ agent ──MCP (stdio)──▶ mcp ──▶ training ──▶ ExerciseReposi
 
 | # | Topic | Decision |
 |---|---|---|
-| D1 | Library | `sqlx` 0.9 without default features: `sqlite`, `runtime-tokio`, `migrate`, `macros` (for `migrate!` only, no compile-time checked queries). Audited: no advisories, no `chrono`. |
+| D1 | Library | `sqlx` 0.9 without default features: `sqlite`, `runtime-tokio`, `migrate`, `macros` (for `migrate!` and the checked `query!` macros). Audited: no advisories, no `chrono`. |
 | D2 | ID format | UUID stored as `TEXT` |
 | D3 | Unique names | column `name TEXT NOT NULL COLLATE NOCASE UNIQUE` as a safety net; `NOCASE` only folds ASCII, the full rule stays in `add_exercise` |
 | D4 | In-memory adapter | kept for tests and as a reference implementation |
