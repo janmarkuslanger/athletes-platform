@@ -1,0 +1,64 @@
+# Plan: Training weeks, sessions, sets and maxes
+
+Goal: the platform stores everything the training-manager repo tracks as data — weekly plans with sessions, exercises and sets (planned and actually done), runs, the maxes register with its history, and events — and an agent can read and write all of it through MCP tools. Planning knowledge (rules, templates, swap pools, profile, weekday defaults) stays in the agent's Markdown and is not stored.
+
+Moving the existing data from training-manager comes later and is not part of this plan.
+
+## Decisions
+
+| # | Topic | Decision |
+|---|---|---|
+| D1 | Dates | `jiff` in `training` for calendar dates and ISO weeks (audited: one dependency, no advisories). "Today" comes from the edge, like IDs. |
+| D2 | Sets | One row per set, holding the plan and, optionally, what was actually done. Sets can differ (ramps, by feel). |
+| D3 | Results | Recorded at the level the athlete knows: session status, exercise result (`as_planned` · `modified` · `skipped` · unknown) with a note, and optional actual values per set. Unknown stays unknown, nothing is guessed. |
+| D4 | Roles | Free-text role per exercise in a session (e.g. "Clean pull"); no categories on the exercise pool. |
+| D5 | Change history | None. A changed session is updated in place; the reason goes into its note. The maxes register keeps its full history. |
+| D6 | MCP tools | Fine-grained: one tool per operation (create week, add session, add exercise with its sets, update set, …). Half-built weeks are allowed. |
+| D7 | Adapters | New ports get a SQLite implementation only; tests that need a repository use SQLite `:memory:`. |
+| D8 | Units | Weights in grams, distances in meters, durations in seconds, calendar dates without time. |
+
+## Data model
+
+```
+exercises (exists)
+exercise_maxes      id · exercise_id · kind (one_rep_max | training_max | working_weight) · side (both | left | right)
+                    · load_grams? · recorded_on · note?                        — append-only history
+training_weeks      id · iso_week (UNIQUE, "2026-W50") · focus? · readiness_note? · must_haves? · notes? · planned_on
+sessions            id · week_id · date · position · kind (olympic | strength | run | bike | plyometrics | other | rest)
+                    · source (self | club) · size? (full | short) · title? · priority? (primary | secondary)
+                    · status (planned | done | skipped | cancelled) · note?
+run_details         session_id · run_type (easy | quality | intervals | tempo | long | progression)
+                    · distance_min_meters? · distance_max_meters? · zone? · indoor
+session_exercises   id · session_id · position · exercise_id · role? · per_side · optional · note?
+                    · result? (as_planned | modified | skipped) · result_note?
+exercise_sets       id · session_exercise_id · set_number · side (both | left | right)
+                    · planned_reps_kind (fixed | max | amrap | hold | complex) · planned_reps? · planned_complex?
+                    · planned_hold_seconds? · planned_load_kind (fixed | percent | by_feel | bodyweight)
+                    · planned_load_grams? · planned_percent? · planned_percent_of_exercise_id? · planned_load_cap_grams?
+                    · actual_reps? · actual_load_grams? · actual_hold_seconds? · note?
+events              id · name · date · distance_meters? · goal? · result?
+```
+
+## Steps
+
+### Milestone 1: domain types in `training`
+- [ ] **1. `jiff` and dates** — `jiff` as a dependency; ISO week as a domain type.
+- [ ] **2. Set prescription** — enums with data for reps (fixed, max, AMRAP, hold, complex) and load (fixed, percent of a max, by feel with optional cap, bodyweight); side.
+- [ ] **3. Sets and results** — `ExerciseSet` with planned and optional actual values; `ExerciseResult`.
+- [ ] **4. Session exercises and sessions** — `SessionExercise`; `Session` with kind, source, size, priority, status and optional run details.
+- [ ] **5. Training week** — `TrainingWeek` with its sessions; rule: a session's date lies inside its week.
+- [ ] **6. Maxes and events** — `MaxEntry` (kind, side, load, date, note); `Event`.
+
+### Milestone 2: ports and use cases
+- [ ] **7. Ports** — repositories for weeks (with fine-grained operations), maxes and events.
+- [ ] **8. Use cases** — one per tool, with the rules that need stored data (e.g. the week exists, set numbers are unique).
+
+### Milestone 3: SQLite
+- [ ] **9. Migrations** — tables above as new numbered migrations.
+- [ ] **10. SQLite repositories** — one per port, sharing the pool.
+
+### Milestone 4: MCP
+- [ ] **11. DTOs and tools** — weeks, sessions, session exercises with sets, set updates, results, maxes, events; exercise tools accept their sets in one call.
+- [ ] **12. Wiring and check by hand** — server wires the new repositories; plan one real week through Claude Code, log a session's results, record a max.
+
+When the last step is done, this file is deleted.
