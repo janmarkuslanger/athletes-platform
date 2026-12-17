@@ -267,3 +267,8 @@ Format: one entry per concept, newest at the bottom.
 - Learned in: SQLite plan, steps 2 to 5 (`crates/storage/src/sqlite.rs`)
 - Summary: A migration is a numbered SQL file (`0001_create_exercises.sql`) that changes the schema once; `sqlx::migrate!()` embeds the files at compile time and `.run(&pool)` applies the missing ones. `CREATE TABLE` defines columns with types and constraints (`PRIMARY KEY`, `NOT NULL`, `UNIQUE`, `COLLATE NOCASE`). One `connect` per database builds a connection pool (builder pattern) and runs migrations; every repository gets a clone of the pool. `sqlx::query!` checks SQL against the dev database at compile time and returns rows with typed fields; values go in as `?` parameters, never into the SQL text, which prevents SQL injection. Text from the database is turned back into domain types with their validating constructors, and errors become `RepositoryError`. Tests use a fresh `:memory:` database; a test that expects an error keeps the `Result` instead of unwrapping it.
 - Example: `sqlx::query!("INSERT INTO exercises (id, name) VALUES (?, ?)", id, name).execute(&self.pool).await`
+
+## Environment variables
+- Learned in: SQLite plan, step 6 (`crates/server/src/main.rs`)
+- Summary: Settings come from outside the program through environment variables, so the same binary runs locally, in Docker or on a server. `std::env::var("NAME")` returns a `Result`; `.unwrap_or_else(|_| default)` falls back to a default value. Variable names are plain text: a typo compiles fine and silently uses the default, so it has to be checked by running the program.
+- Example: `let path = std::env::var("ATHLETES_DATABASE_PATH").unwrap_or_else(|_| "athletes.db".to_string());`
