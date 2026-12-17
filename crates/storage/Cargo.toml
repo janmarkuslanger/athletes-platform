@@ -4,7 +4,9 @@ version = "0.1.0"
 edition = "2024"
 
 [dependencies]
+sqlx = { version = "0.9.1", default-features = false, features = ["sqlite", "runtime-tokio", "migrate", "macros"] }
 training = { version = "0.1.0", path = "../training" }
+uuid = "1.29.3"
 
 [dev-dependencies]
 tokio = { version = "1.54.2", features = ["macros", "rt"] }
