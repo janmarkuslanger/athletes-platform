@@ -32,15 +32,28 @@ cargo build
 
 ### Connect an agent
 
-The server speaks MCP over standard input and output. Register the binary with your MCP client, for example in Claude Code:
+The server speaks MCP over standard input and output. Register the binary with your MCP client and tell it where to keep your data, for example in Claude Code:
 
 ```sh
-claude mcp add athletes -- "$(pwd)/target/debug/server"
+mkdir -p ~/.local/share/athletes-platform
+claude mcp add athletes \
+  -e ATHLETES_DATABASE_PATH="$HOME/.local/share/athletes-platform/athletes.db" \
+  -- "$(pwd)/target/debug/server"
 ```
+
+Keep the database outside the repository, so that cleaning the working tree never touches your data.
 
 Then start a new session and talk to your agent, for example:
 
 > Add "Deadlift" to my exercises and show me all exercises.
+
+## Configuration
+
+The server is configured through environment variables:
+
+| Variable | Default | Description |
+|---|---|---|
+| `ATHLETES_DATABASE_PATH` | `athletes.db` in the working directory | SQLite database file; it is created and migrated on first start |
 
 ## Development
 
