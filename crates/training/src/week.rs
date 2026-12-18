@@ -1,4 +1,4 @@
-use jiff::civil::{ISOWeekDate, Weekday, Date};
+use jiff::civil::{Date, ISOWeekDate, Weekday};
 
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub struct IsoWeek {
@@ -66,6 +66,5 @@ mod tests {
         assert!(IsoWeek::new(2026, 50).unwrap().contains(date(2026, 12, 11)));
         assert!(IsoWeek::new(2026, 53).unwrap().contains(date(2027, 1, 1)));
         assert!(!IsoWeek::new(2026, 51).unwrap().contains(date(2027, 1, 1)));
-
     }
 }

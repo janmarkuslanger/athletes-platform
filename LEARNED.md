@@ -277,3 +277,8 @@ Format: one entry per concept, newest at the bottom.
 - Learned in: training plan, step 1 (`IsoWeek` in `crates/training/src/week.rs`)
 - Summary: `i16` and `i8` are signed integers of 16 and 8 bits; a domain type uses the same integer types as the library it builds on, so nothing needs converting. A constructor can delegate tricky rules to a library (`jiff` knows which years have an ISO week 53) and still return its own type and error: `map_err(|_| OwnError::Variant)` replaces only the error inside `Err`, so the closure returns the bare error, never `Err(...)`. Tests target the rule the library is used for (week 53 in 2026 vs. 2025), not only cases a simple `if` could catch.
 - Example: `ISOWeekDate::new(year, week, Weekday::Monday).map_err(|_| IsoWeekError::Invalid)?;`
+
+## Dates with `jiff` and boolean expressions
+- Learned in: training plan, step 1 (`IsoWeek::contains`)
+- Summary: `jiff::civil::Date` is a calendar date without time or time zone and is `Copy`; `date(2026, 12, 11)` builds one in tests (panics on invalid dates), `Date::new` returns a `Result`. `date.iso_week_date()` gives the ISO year and week, which can differ from the calendar year (2027-01-01 is in 2026-W53). `&&` joins conditions, `!` negates a `bool`. An `if` without `else` has the value `()`, so it cannot return a value by itself: use `return` inside it, or return the condition directly since it already is a `bool`. Tests for a `bool` function need a `false` case too, otherwise "always true" passes.
+- Example: `self.year == iso.year() && self.week == iso.week()`
