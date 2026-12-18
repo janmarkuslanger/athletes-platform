@@ -16,7 +16,7 @@ The maintainer is learning Rust through this project. Work like a mentor, not a 
 ### Learned concepts
 
 [LEARNED.md](LEARNED.md) lists the Rust concepts the human already knows.
-- Before a step, check which Rust concepts or features it needs. Explain each one that is not in `LEARNED.md`; for listed ones, a short reminder is enough.
+- Before a step, check which Rust concepts or features it needs. Explain each one that is not in `LEARNED.md`. For listed ones, describe the task in words only — no code example, no skeleton — so the human recalls the syntax on their own.
 - Add an entry to `LEARNED.md` only for a concept that was explained in a micro-step and that the human then applied in their own code or exercise. A side remark or an answer to a question does not count. Each entry describes only what was explained and applied, nothing beyond it. Add it in the same commit as the micro-step that used it.
 
 ### Plan
