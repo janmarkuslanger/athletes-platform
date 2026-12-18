@@ -42,7 +42,7 @@ events              id · name · date · distance_meters? · goal? · result?
 ## Steps
 
 ### Milestone 1: domain types in `training`
-- [ ] **1. `jiff` and dates** — `jiff` as a dependency; ISO week as a domain type.
+- [x] **1. `jiff` and dates** — `jiff` as a dependency; ISO week as a domain type.
 - [ ] **2. Set prescription** — enums with data for reps (fixed, max, AMRAP, hold, complex) and load (fixed, percent of a max, by feel with optional cap, bodyweight); side.
 - [ ] **3. Sets and results** — `ExerciseSet` with planned and optional actual values; `ExerciseResult`.
 - [ ] **4. Session exercises and sessions** — `SessionExercise`; `Session` with kind, source, size, priority, status and optional run details.

@@ -1,4 +1,5 @@
 use jiff::civil::{Date, ISOWeekDate, Weekday};
+use std::fmt;
 
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub struct IsoWeek {
@@ -35,6 +36,12 @@ impl IsoWeek {
     }
 }
 
+impl fmt::Display for IsoWeek {
+    fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
+        write!(f, "{}-W{:02}", self.year, self.week)
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -66,5 +73,11 @@ mod tests {
         assert!(IsoWeek::new(2026, 50).unwrap().contains(date(2026, 12, 11)));
         assert!(IsoWeek::new(2026, 53).unwrap().contains(date(2027, 1, 1)));
         assert!(!IsoWeek::new(2026, 51).unwrap().contains(date(2027, 1, 1)));
+    }
+
+    #[test]
+    fn displays_correct_date() {
+        assert_eq!(IsoWeek::new(2027, 1).unwrap().to_string(), "2027-W01");
+        assert_eq!(IsoWeek::new(2027, 10).unwrap().to_string(), "2027-W10");
     }
 }

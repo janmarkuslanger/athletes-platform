@@ -282,3 +282,8 @@ Format: one entry per concept, newest at the bottom.
 - Learned in: training plan, step 1 (`IsoWeek::contains`)
 - Summary: `jiff::civil::Date` is a calendar date without time or time zone and is `Copy`; `date(2026, 12, 11)` builds one in tests (panics on invalid dates), `Date::new` returns a `Result`. `date.iso_week_date()` gives the ISO year and week, which can differ from the calendar year (2027-01-01 is in 2026-W53). `&&` joins conditions, `!` negates a `bool`. An `if` without `else` has the value `()`, so it cannot return a value by itself: use `return` inside it, or return the condition directly since it already is a `bool`. Tests for a `bool` function need a `false` case too, otherwise "always true" passes.
 - Example: `self.year == iso.year() && self.week == iso.week()`
+
+## Format width in placeholders
+- Learned in: training plan, step 1 (`Display` for `IsoWeek`)
+- Summary: A placeholder can carry a format spec after `:`. `{:02}` pads a number to at least two characters with leading zeros (`5` → `05`); tests cover the padded case.
+- Example: `write!(f, "{}-W{:02}", self.year, self.week)`
