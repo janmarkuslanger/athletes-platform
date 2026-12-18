@@ -1,4 +1,4 @@
-use jiff::civil::{ISOWeekDate, Weekday};
+use jiff::civil::{ISOWeekDate, Weekday, Date};
 
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub struct IsoWeek {
@@ -17,6 +17,15 @@ impl IsoWeek {
         Ok(Self { week, year })
     }
 
+    pub fn contains(&self, date: Date) -> bool {
+        let iso = date.iso_week_date();
+        if self.year == iso.year() && self.week == iso.week() {
+            return true;
+        }
+
+        false
+    }
+
     pub fn year(&self) -> i16 {
         self.year
     }
@@ -28,7 +37,8 @@ impl IsoWeek {
 
 #[cfg(test)]
 mod tests {
-    use crate::week::{IsoWeek, IsoWeekError};
+    use super::*;
+    use jiff::civil::date;
 
     #[test]
     fn creating_weeks_without_monday_fails() {
@@ -49,5 +59,13 @@ mod tests {
         let short_year = IsoWeek::new(2025, 53);
         assert!(long_year.is_ok());
         assert!(short_year.is_err());
+    }
+
+    #[test]
+    fn contains_returns_correct_result() {
+        assert!(IsoWeek::new(2026, 50).unwrap().contains(date(2026, 12, 11)));
+        assert!(IsoWeek::new(2026, 53).unwrap().contains(date(2027, 1, 1)));
+        assert!(!IsoWeek::new(2026, 51).unwrap().contains(date(2027, 1, 1)));
+
     }
 }
