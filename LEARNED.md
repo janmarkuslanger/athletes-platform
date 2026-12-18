@@ -272,3 +272,8 @@ Format: one entry per concept, newest at the bottom.
 - Learned in: SQLite plan, step 6 (`crates/server/src/main.rs`)
 - Summary: Settings come from outside the program through environment variables, so the same binary runs locally, in Docker or on a server. `std::env::var("NAME")` returns a `Result`; `.unwrap_or_else(|_| default)` falls back to a default value. Variable names are plain text: a typo compiles fine and silently uses the default, so it has to be checked by running the program.
 - Example: `let path = std::env::var("ATHLETES_DATABASE_PATH").unwrap_or_else(|_| "athletes.db".to_string());`
+
+## Signed integers and validating through a library
+- Learned in: training plan, step 1 (`IsoWeek` in `crates/training/src/week.rs`)
+- Summary: `i16` and `i8` are signed integers of 16 and 8 bits; a domain type uses the same integer types as the library it builds on, so nothing needs converting. A constructor can delegate tricky rules to a library (`jiff` knows which years have an ISO week 53) and still return its own type and error: `map_err(|_| OwnError::Variant)` replaces only the error inside `Err`, so the closure returns the bare error, never `Err(...)`. Tests target the rule the library is used for (week 53 in 2026 vs. 2025), not only cases a simple `if` could catch.
+- Example: `ISOWeekDate::new(year, week, Weekday::Monday).map_err(|_| IsoWeekError::Invalid)?;`
