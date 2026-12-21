@@ -64,6 +64,14 @@ impl ActualSet {
     }
 }
 
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub enum ExerciseResult {
+    Failed,
+    AsPlanned,
+    Skipped,
+    Changed,
+}
+
 #[cfg(test)]
 mod tests {
     use std::num::NonZeroU32;
