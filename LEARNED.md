@@ -312,3 +312,8 @@ Format: one entry per concept, newest at the bottom.
 - Learned in: training plan, step 4 (`SessionExercise`)
 - Summary: A getter for a list returns a slice `&[T]`, a borrowed view on a sequence: `&self.items` turns `&Vec<T>` into `&[T]` automatically, like `&String` into `&str`. Callers can read, index and loop, but not add or remove. A getter for `Option<String>` returns `Option<&str>` with `.as_deref()`, which borrows the text inside the `Option` instead of copying it. Without `&`, a getter would try to move the field out of `&self`.
 - Example: `pub fn sets(&self) -> &[ExerciseSet] { &self.sets }`, `pub fn note(&self) -> Option<&str> { self.note.as_deref() }`
+
+## Changing one element of a list with `get_mut`
+- Learned in: training plan, step 4 (`SessionExercise::record_set`)
+- Summary: Positions in a `Vec` are `usize` and start at 0. `list[i]` panics on a missing position; `list.get_mut(i)` returns `Option<&mut T>` and needs `&mut self`, `list.get(i)` the read-only `Option<&T>`. `.ok_or(error)` turns an `Option` into a `Result`, so `?` can return the error. Tests for a method that writes one field also check that neighbouring fields stay untouched, with distinct values so a mix-up shows.
+- Example: `let set = self.sets.get_mut(position).ok_or(SessionExerciseError::SetNotFound)?;`
