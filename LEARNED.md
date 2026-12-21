@@ -302,3 +302,8 @@ Format: one entry per concept, newest at the bottom.
 - Learned in: training plan, step 2 (`LoadTarget`)
 - Summary: `Option<T>` can be a field, not only a return value: the value may be present or missing, as in "by feel" vs. "by feel, at most 40 kg" in one variant. `NonZeroU8` is the 8-bit sibling of `NonZeroU32` (1 to 255), enough for percentages above 100 too. A type can derive `Copy` only when every field is `Copy` (`Weight`, `ExerciseId`, `NonZeroU8`, `Option<Weight>`).
 - Example: `ByFeel { cap: Option<Weight> }`
+
+## `&mut self` and newtypes against mix-ups
+- Learned in: training plan, step 3 (`ExerciseSet::record`, `Reps`, `Seconds`)
+- Summary: A method taking `&mut self` may change the value it is called on; the caller needs a `let mut` variable, and while the mutable borrow lives nobody else may access the value. An `Option` field starts as `None` and is replaced with `Some(...)` when data arrives. Two values of the same primitive type next to each other in a constructor (`u32` reps and `u32` seconds) can be swapped unnoticed; newtypes (`Reps`, `Seconds`) turn that into a compile error. Tests compare the whole recorded value (`Some(actual_set)`), not one field of it.
+- Example: `pub fn record(&mut self, actual: ActualSet) { self.actual = Some(actual); }`

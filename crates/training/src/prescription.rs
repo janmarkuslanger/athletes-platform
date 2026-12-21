@@ -44,6 +44,32 @@ impl RepRange {
     }
 }
 
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct Reps(u32);
+
+impl Reps {
+    pub fn new(reps: u32) -> Self {
+        Self(reps)
+    }
+
+    pub fn reps(&self) -> u32 {
+        self.0
+    }
+}
+
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct Seconds(u32);
+
+impl Seconds {
+    pub fn new(seconds: u32) -> Self {
+        Self(seconds)
+    }
+
+    pub fn seconds(&self) -> u32 {
+        self.0
+    }
+}
+
 #[derive(Debug, Clone, PartialEq)]
 pub enum RepsTarget {
     Fixed(NonZeroU32),
