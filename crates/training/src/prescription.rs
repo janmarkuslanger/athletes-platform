@@ -68,6 +68,13 @@ pub enum LoadTarget {
     Bodyweight,
 }
 
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub enum Side {
+    Left,
+    Right,
+    Both,
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
