@@ -297,3 +297,8 @@ Format: one entry per concept, newest at the bottom.
 - Learned in: training plan, step 2 (`RepsTarget`)
 - Summary: An enum variant can have no data (`Max`), one unnamed value (`Fixed(NonZeroU32)`) or named fields like a struct (`Hold { seconds: NonZeroU32 }`). A struct-like variant is not a type of its own: it cannot be a parameter type, has no own methods, and its fields are as visible as the enum and are read through `match`. Rules that need private fields and a checking constructor therefore live in a real struct (`RepRange`) that a variant carries. An enum holding a `String` can be `Clone` but not `Copy`.
 - Example: `pub enum RepsTarget { Fixed(NonZeroU32), Range(RepRange), Max, Amrap, Hold { seconds: NonZeroU32 }, Complex { reps: NonZeroU32, scheme: String } }`
+
+## `Option` as a field
+- Learned in: training plan, step 2 (`LoadTarget`)
+- Summary: `Option<T>` can be a field, not only a return value: the value may be present or missing, as in "by feel" vs. "by feel, at most 40 kg" in one variant. `NonZeroU8` is the 8-bit sibling of `NonZeroU32` (1 to 255), enough for percentages above 100 too. A type can derive `Copy` only when every field is `Copy` (`Weight`, `ExerciseId`, `NonZeroU8`, `Option<Weight>`).
+- Example: `ByFeel { cap: Option<Weight> }`

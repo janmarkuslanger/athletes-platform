@@ -1,4 +1,6 @@
-use std::num::NonZeroU32;
+use std::num::{NonZeroU8, NonZeroU32};
+
+use crate::exercise::ExerciseId;
 
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub struct Weight(u32);
@@ -44,12 +46,26 @@ impl RepRange {
 
 #[derive(Debug, Clone, PartialEq)]
 pub enum RepsTarget {
-    Fixed(NonZeroU32),
+    Fixed(Weight),
     Range(RepRange),
     Max,
     Amrap,
     Hold { seconds: NonZeroU32 },
     Complex { reps: NonZeroU32, scheme: String },
+}
+
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub enum LoadTarget {
+    Fixed,
+    Percent {
+        percent: NonZeroU8,
+        of: ExerciseId,
+        weight: Option<Weight>,
+    },
+    ByFeel {
+        cap: Option<Weight>,
+    },
+    Bodyweight,
 }
 
 #[cfg(test)]
