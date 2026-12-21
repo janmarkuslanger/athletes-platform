@@ -42,6 +42,16 @@ impl RepRange {
     }
 }
 
+#[derive(Debug, Clone, PartialEq)]
+pub enum RepsTarget {
+    Fixed(NonZeroU32),
+    Range(RepRange),
+    Max,
+    Amrap,
+    Hold { seconds: NonZeroU32 },
+    Complex { reps: NonZeroU32, scheme: String },
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

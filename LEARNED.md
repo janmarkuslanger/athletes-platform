@@ -292,3 +292,8 @@ Format: one entry per concept, newest at the bottom.
 - Learned in: training plan, step 2 (`RepRange` in `crates/training/src/prescription.rs`)
 - Summary: `std::num::NonZeroU32` cannot hold 0: `NonZeroU32::new(n)` returns `Some` for every other number and `None` for 0, `.get()` gives the plain `u32` back, and two of them compare with `<`, `>`, `>=` directly. Plain numbers never turn into `NonZeroU32` on their own. A rule the type cannot express (min below max) goes into a small type with private fields and a checking constructor. A public function may only return public types. Error names state the actual rule (`MinNotBelowMax`), and each value has exactly one representation (8–8 is `Fixed(8)`, not a range).
 - Example: `RepRange::new(min, max)` returns `Err(RepRangeError::MinNotBelowMax)` when `min >= max`
+
+## Struct-like enum variants
+- Learned in: training plan, step 2 (`RepsTarget`)
+- Summary: An enum variant can have no data (`Max`), one unnamed value (`Fixed(NonZeroU32)`) or named fields like a struct (`Hold { seconds: NonZeroU32 }`). A struct-like variant is not a type of its own: it cannot be a parameter type, has no own methods, and its fields are as visible as the enum and are read through `match`. Rules that need private fields and a checking constructor therefore live in a real struct (`RepRange`) that a variant carries. An enum holding a `String` can be `Clone` but not `Copy`.
+- Example: `pub enum RepsTarget { Fixed(NonZeroU32), Range(RepRange), Max, Amrap, Hold { seconds: NonZeroU32 }, Complex { reps: NonZeroU32, scheme: String } }`
