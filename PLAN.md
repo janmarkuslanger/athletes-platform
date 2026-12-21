@@ -10,7 +10,7 @@ Moving the existing data from training-manager comes later and is not part of th
 |---|---|---|
 | D1 | Dates | `jiff` in `training` for calendar dates and ISO weeks (audited: one dependency, no advisories). "Today" comes from the edge, like IDs. |
 | D2 | Sets | One row per set, holding the plan and, optionally, what was actually done. Sets can differ (ramps, by feel). |
-| D3 | Results | Recorded at the level the athlete knows: session status, exercise result (`as_planned` · `modified` · `skipped` · unknown) with a note, and optional actual values per set. Unknown stays unknown, nothing is guessed. |
+| D3 | Results | Recorded at the level the athlete knows: session status, exercise result (`as_planned` · `changed` · `failed` · `skipped` · unknown; `changed` = done differently on purpose, `failed` = attempted but the target was not reached) with a note, and optional actual values per set. Unknown stays unknown, nothing is guessed. |
 | D4 | Roles | Free-text role per exercise in a session (e.g. "Clean pull"); no categories on the exercise pool. |
 | D5 | Change history | None. A changed session is updated in place; the reason goes into its note. The maxes register keeps its full history. |
 | D6 | MCP tools | Fine-grained: one tool per operation (create week, add session, add exercise with its sets, update set, …). Half-built weeks are allowed. |
@@ -30,7 +30,7 @@ sessions            id · week_id · date · position · kind (olympic | strengt
 run_details         session_id · run_type (easy | quality | intervals | tempo | long | progression)
                     · distance_min_meters? · distance_max_meters? · zone? · indoor
 session_exercises   id · session_id · position · exercise_id · role? · per_side · optional · note?
-                    · result? (as_planned | modified | skipped) · result_note?
+                    · result? (as_planned | changed | failed | skipped) · result_note?
 exercise_sets       id · session_exercise_id · set_number · side (both | left | right)
                     · planned_reps_kind (fixed | max | amrap | hold | complex) · planned_reps? · planned_complex?
                     · planned_hold_seconds? · planned_load_kind (fixed | percent | by_feel | bodyweight)
