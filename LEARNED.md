@@ -307,3 +307,8 @@ Format: one entry per concept, newest at the bottom.
 - Learned in: training plan, step 3 (`ExerciseSet::record`, `Reps`, `Seconds`)
 - Summary: A method taking `&mut self` may change the value it is called on; the caller needs a `let mut` variable, and while the mutable borrow lives nobody else may access the value. An `Option` field starts as `None` and is replaced with `Some(...)` when data arrives. Two values of the same primitive type next to each other in a constructor (`u32` reps and `u32` seconds) can be swapped unnoticed; newtypes (`Reps`, `Seconds`) turn that into a compile error. Tests compare the whole recorded value (`Some(actual_set)`), not one field of it.
 - Example: `pub fn record(&mut self, actual: ActualSet) { self.actual = Some(actual); }`
+
+## Slices and `Option::as_deref`
+- Learned in: training plan, step 4 (`SessionExercise`)
+- Summary: A getter for a list returns a slice `&[T]`, a borrowed view on a sequence: `&self.items` turns `&Vec<T>` into `&[T]` automatically, like `&String` into `&str`. Callers can read, index and loop, but not add or remove. A getter for `Option<String>` returns `Option<&str>` with `.as_deref()`, which borrows the text inside the `Option` instead of copying it. Without `&`, a getter would try to move the field out of `&self`.
+- Example: `pub fn sets(&self) -> &[ExerciseSet] { &self.sets }`, `pub fn note(&self) -> Option<&str> { self.note.as_deref() }`
