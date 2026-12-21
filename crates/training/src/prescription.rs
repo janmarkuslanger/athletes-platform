@@ -46,7 +46,7 @@ impl RepRange {
 
 #[derive(Debug, Clone, PartialEq)]
 pub enum RepsTarget {
-    Fixed(Weight),
+    Fixed(NonZeroU32),
     Range(RepRange),
     Max,
     Amrap,
@@ -56,7 +56,7 @@ pub enum RepsTarget {
 
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub enum LoadTarget {
-    Fixed,
+    Fixed(Weight),
     Percent {
         percent: NonZeroU8,
         of: ExerciseId,
