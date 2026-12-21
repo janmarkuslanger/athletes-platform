@@ -287,3 +287,8 @@ Format: one entry per concept, newest at the bottom.
 - Learned in: training plan, step 1 (`Display` for `IsoWeek`)
 - Summary: A placeholder can carry a format spec after `:`. `{:02}` pads a number to at least two characters with leading zeros (`5` → `05`); tests cover the padded case.
 - Example: `write!(f, "{}-W{:02}", self.year, self.week)`
+
+## `NonZeroU32` and validated types inside other types
+- Learned in: training plan, step 2 (`RepRange` in `crates/training/src/prescription.rs`)
+- Summary: `std::num::NonZeroU32` cannot hold 0: `NonZeroU32::new(n)` returns `Some` for every other number and `None` for 0, `.get()` gives the plain `u32` back, and two of them compare with `<`, `>`, `>=` directly. Plain numbers never turn into `NonZeroU32` on their own. A rule the type cannot express (min below max) goes into a small type with private fields and a checking constructor. A public function may only return public types. Error names state the actual rule (`MinNotBelowMax`), and each value has exactly one representation (8–8 is `Fixed(8)`, not a range).
+- Example: `RepRange::new(min, max)` returns `Err(RepRangeError::MinNotBelowMax)` when `min >= max`

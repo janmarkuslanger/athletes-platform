@@ -1,3 +1,5 @@
+use std::num::NonZeroU32;
+
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub struct Weight(u32);
 
@@ -11,6 +13,35 @@ impl Weight {
     }
 }
 
+#[derive(Debug, PartialEq)]
+pub enum RepRangeError {
+    MinNotBelowMax,
+}
+
+#[derive(Debug, PartialEq, Clone, Copy)]
+pub struct RepRange {
+    min: NonZeroU32,
+    max: NonZeroU32,
+}
+
+impl RepRange {
+    pub fn new(min: NonZeroU32, max: NonZeroU32) -> Result<Self, RepRangeError> {
+        if min >= max {
+            return Err(RepRangeError::MinNotBelowMax);
+        }
+
+        Ok(Self { min, max })
+    }
+
+    pub fn min(&self) -> NonZeroU32 {
+        self.min
+    }
+
+    pub fn max(&self) -> NonZeroU32 {
+        self.max
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -19,5 +50,23 @@ mod tests {
     fn shows_correct_weight() {
         let weight = Weight::from_grams(67);
         assert_eq!(weight.grams(), 67);
+    }
+
+    #[test]
+    fn reps_range_is_valid() {
+        let rep_range =
+            RepRange::new(NonZeroU32::new(1).unwrap(), NonZeroU32::new(8).unwrap()).unwrap();
+
+        assert_eq!(rep_range.min(), NonZeroU32::new(1).unwrap());
+        assert_eq!(rep_range.max(), NonZeroU32::new(8).unwrap());
+    }
+
+    #[test]
+    fn reps_range_is_invalid() {
+        let rep_range = RepRange::new(NonZeroU32::new(8).unwrap(), NonZeroU32::new(5).unwrap());
+        assert_eq!(rep_range, Err(RepRangeError::MinNotBelowMax));
+
+        let rep_range = RepRange::new(NonZeroU32::new(8).unwrap(), NonZeroU32::new(8).unwrap());
+        assert_eq!(rep_range, Err(RepRangeError::MinNotBelowMax));
     }
 }
