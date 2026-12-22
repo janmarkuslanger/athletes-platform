@@ -25,7 +25,7 @@ exercise_maxes      id · exercise_id · kind (one_rep_max | training_max | work
                     · load_grams? · recorded_on · note?                        — append-only history
 training_weeks      id · iso_week (UNIQUE, "2026-W50") · focus? · readiness_note? · must_haves? · notes? · planned_on
 sessions            id · week_id · date · position · kind (olympic | strength | run | bike | plyometrics | other | rest)
-                    · source (self | club) · title? · priority? (primary | secondary)
+                    · source (self | club) · title?
                     · status (planned | done | skipped | cancelled) · note?
 run_details         session_id · run_type (easy | quality | intervals | tempo | long | progression)
                     · distance_min_meters? · distance_max_meters? · zone? · indoor
@@ -45,7 +45,7 @@ events              id · name · date · distance_meters? · goal? · result?
 - [x] **1. `jiff` and dates** — `jiff` as a dependency; ISO week as a domain type.
 - [x] **2. Set prescription** — enums with data for reps (fixed, max, AMRAP, hold, complex) and load (fixed, percent of a max, by feel with optional cap, bodyweight); side.
 - [x] **3. Sets and results** — `ExerciseSet` with planned and optional actual values (`Reps`, `Seconds`, `Weight` as newtypes); `ExerciseResult`.
-- [ ] **4. Session exercises and sessions** — `SessionExercise`; `Session` with kind (run details inside the `Run` kind), source, priority, status and exercises. No session size: full/short is a planning rule the agent derives from the exercises.
+- [ ] **4. Session exercises and sessions** — `SessionExercise`; `Session` with kind (run details inside the `Run` kind), source, status and exercises. No session size and no priority: full/short and which part of a double day comes first are planning rules the agent keeps in the title or note.
 - [ ] **5. Training week** — `TrainingWeek` with its sessions; rule: a session's date lies inside its week.
 - [ ] **6. Maxes and events** — `MaxEntry` (kind, side, load, date, note); `Event`.
 
