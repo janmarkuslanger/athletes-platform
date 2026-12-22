@@ -1,5 +1,6 @@
 use crate::{
     exercise::ExerciseId,
+    prescription::Meters,
     set::{ActualSet, ExerciseResult, ExerciseSet},
 };
 
@@ -75,6 +76,74 @@ impl SessionExercise {
     pub fn record_result(&mut self, result: ExerciseResult, note: Option<String>) {
         self.result = Some(result);
         self.result_note = note;
+    }
+}
+
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub enum RunType {
+    Easy,
+    Quality,
+    Intervals,
+    Tempo,
+    Long,
+    Progression,
+}
+
+#[derive(Debug, PartialEq)]
+pub enum RunDetailsError {
+    MinAboveMax,
+}
+
+#[derive(Debug, Clone, PartialEq)]
+pub struct RunDetails {
+    run_type: RunType,
+    distance_min: Option<Meters>,
+    distance_max: Option<Meters>,
+    zone: Option<String>,
+    indoor: bool,
+}
+
+impl RunDetails {
+    pub fn new(
+        run_type: RunType,
+        distance_min: Option<Meters>,
+        distance_max: Option<Meters>,
+        zone: Option<String>,
+        indoor: bool,
+    ) -> Result<Self, RunDetailsError> {
+        if let (Some(min), Some(max)) = (distance_min, distance_max)
+            && min > max
+        {
+            return Err(RunDetailsError::MinAboveMax);
+        }
+
+        Ok(Self {
+            run_type,
+            distance_min,
+            distance_max,
+            zone,
+            indoor,
+        })
+    }
+
+    pub fn run_type(&self) -> RunType {
+        self.run_type
+    }
+
+    pub fn distance_min(&self) -> Option<Meters> {
+        self.distance_min
+    }
+
+    pub fn distance_max(&self) -> Option<Meters> {
+        self.distance_max
+    }
+
+    pub fn zone(&self) -> Option<&str> {
+        self.zone.as_deref()
+    }
+
+    pub fn indoor(&self) -> bool {
+        self.indoor
     }
 }
 
@@ -180,5 +249,43 @@ mod tests {
         assert_eq!(session.result(), Some(ExerciseResult::AsPlanned));
         assert_eq!(session.result_note(), Some("Heavy"));
         assert_eq!(session.note(), Some("Test"));
+    }
+
+    #[test]
+    fn create_valid_run_details() {
+        let runs = vec![
+            RunDetails::new(
+                RunType::Easy,
+                Some(Meters::new(5)),
+                Some(Meters::new(7)),
+                None,
+                true,
+            ),
+            RunDetails::new(
+                RunType::Easy,
+                Some(Meters::new(5)),
+                Some(Meters::new(5)),
+                None,
+                true,
+            ),
+            RunDetails::new(RunType::Easy, None, Some(Meters::new(5)), None, true),
+        ];
+
+        for run in runs {
+            assert!(run.is_ok());
+        }
+    }
+
+    #[test]
+    fn create_invalid_run_details() {
+        let run = RunDetails::new(
+            RunType::Easy,
+            Some(Meters::new(7)),
+            Some(Meters::new(5)),
+            None,
+            true,
+        );
+
+        assert_eq!(run, Err(RunDetailsError::MinAboveMax));
     }
 }

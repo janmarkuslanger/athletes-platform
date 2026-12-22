@@ -317,3 +317,8 @@ Format: one entry per concept, newest at the bottom.
 - Learned in: training plan, step 4 (`SessionExercise::record_set`)
 - Summary: Positions in a `Vec` are `usize` and start at 0. `list[i]` panics on a missing position; `list.get_mut(i)` returns `Option<&mut T>` and needs `&mut self`, `list.get(i)` the read-only `Option<&T>`. `.ok_or(error)` turns an `Option` into a `Result`, so `?` can return the error. Tests for a method that writes one field also check that neighbouring fields stay untouched, with distinct values so a mix-up shows.
 - Example: `let set = self.sets.get_mut(position).ok_or(SessionExerciseError::SetNotFound)?;`
+
+## `if let`, tuples, let chains and `match` guards
+- Learned in: training plan, step 4 (`RunDetails::new`)
+- Summary: `if let Pattern = value { ... }` runs the block only when the pattern fits; it is a `match` with one interesting case and "do nothing" otherwise. Right of `=` stand existing values, left of it the pattern names new variables for the inner values. A tuple `(a, b)` groups values so one pattern can check both (`(Some(min), Some(max))`). Patterns check shape, not comparisons: a let chain adds a condition with `&&` (`if let ... = ... && min > max`, edition 2024), a `match` arm adds one with a guard (`Some(x) if x > 8 =>`), and fixed number ranges use `4..=8`. `PartialOrd` enables `<` and `>` on an own type. Several similar test cases can run in a `for` loop over a `vec!`.
+- Example: `if let (Some(min), Some(max)) = (distance_min, distance_max) && min > max { return Err(RunDetailsError::MinAboveMax); }`

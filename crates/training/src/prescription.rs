@@ -15,6 +15,19 @@ impl Weight {
     }
 }
 
+#[derive(Debug, Clone, Copy, PartialEq, PartialOrd)]
+pub struct Meters(u32);
+
+impl Meters {
+    pub fn new(meters: u32) -> Self {
+        Self(meters)
+    }
+
+    pub fn meters(&self) -> u32 {
+        self.0
+    }
+}
+
 #[derive(Debug, PartialEq)]
 pub enum RepRangeError {
     MinNotBelowMax,
