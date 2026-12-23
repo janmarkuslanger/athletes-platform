@@ -27,7 +27,7 @@ exercise_maxes      id · exercise_id · kind (one_rep_max | training_max | work
                     · load_grams? · recorded_on · note?                        — append-only history
 training_weeks      id · iso_week (UNIQUE, "2026-W50") · focus? · readiness_note? · must_haves? · notes? · planned_on
 sessions            id · week_id · date · position · form (sets | endurance | free | rest) · discipline_id? (none for rest)
-                    · source (self | club) · title?
+                    · source (own | external: programmed elsewhere, e.g. club or coach, only logged here) · title?
                     · status (planned | done | skipped | cancelled) · note?
 endurance_details   session_id · kind? (free text: easy, intervals, long, …) · distance_min_meters? · distance_max_meters?
                     · duration_seconds? · zone? · indoor
