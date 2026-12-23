@@ -322,3 +322,8 @@ Format: one entry per concept, newest at the bottom.
 - Learned in: training plan, step 4 (`RunDetails::new`)
 - Summary: `if let Pattern = value { ... }` runs the block only when the pattern fits; it is a `match` with one interesting case and "do nothing" otherwise. Right of `=` stand existing values, left of it the pattern names new variables for the inner values. A tuple `(a, b)` groups values so one pattern can check both (`(Some(min), Some(max))`). Patterns check shape, not comparisons: a let chain adds a condition with `&&` (`if let ... = ... && min > max`, edition 2024), a `match` arm adds one with a guard (`Some(x) if x > 8 =>`), and fixed number ranges use `4..=8`. `PartialOrd` enables `<` and `>` on an own type. Several similar test cases can run in a `for` loop over a `vec!`.
 - Example: `if let (Some(min), Some(max)) = (distance_min, distance_max) && min > max { return Err(RunDetailsError::MinAboveMax); }`
+
+## Submodules in a folder and `pub use`
+- Learned in: training plan, step 4 (splitting `session.rs`)
+- Summary: A module can have submodules in a folder with its own name: `session.rs` declares `pub mod exercise;` and Rust loads `session/exercise.rs`. `pub use exercise::SessionExercise;` re-exports a type, so callers write `session::SessionExercise` and need not know the internal split; the path goes down to the type, since re-exporting the module name itself collides with `pub mod`. A file growing past about 300 lines, or holding unrelated types, is split this way in a pure refactor commit; the test count must stay the same.
+- Example: `pub mod exercise; pub use exercise::{SessionExercise, SessionExerciseError};`
