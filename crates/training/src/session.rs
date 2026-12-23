@@ -1,6 +1,6 @@
 use crate::{
     exercise::ExerciseId,
-    prescription::Meters,
+    prescription::{Meters, Seconds},
     set::{ActualSet, ExerciseResult, ExerciseSet},
 };
 
@@ -79,55 +79,48 @@ impl SessionExercise {
     }
 }
 
-#[derive(Debug, Clone, Copy, PartialEq)]
-pub enum RunType {
-    Easy,
-    Quality,
-    Intervals,
-    Tempo,
-    Long,
-    Progression,
-}
-
 #[derive(Debug, PartialEq)]
-pub enum RunDetailsError {
+pub enum EnduranceDetailsError {
     MinAboveMax,
 }
 
 #[derive(Debug, Clone, PartialEq)]
-pub struct RunDetails {
-    run_type: RunType,
+pub struct EnduranceDetails {
+    kind: Option<String>,
     distance_min: Option<Meters>,
     distance_max: Option<Meters>,
+    duration: Option<Seconds>,
     zone: Option<String>,
     indoor: bool,
 }
 
-impl RunDetails {
+impl EnduranceDetails {
     pub fn new(
-        run_type: RunType,
+        kind: Option<String>,
         distance_min: Option<Meters>,
         distance_max: Option<Meters>,
+        duration: Option<Seconds>,
         zone: Option<String>,
         indoor: bool,
-    ) -> Result<Self, RunDetailsError> {
+    ) -> Result<Self, EnduranceDetailsError> {
         if let (Some(min), Some(max)) = (distance_min, distance_max)
             && min > max
         {
-            return Err(RunDetailsError::MinAboveMax);
+            return Err(EnduranceDetailsError::MinAboveMax);
         }
 
         Ok(Self {
-            run_type,
+            kind,
             distance_min,
             distance_max,
+            duration,
             zone,
             indoor,
         })
     }
 
-    pub fn run_type(&self) -> RunType {
-        self.run_type
+    pub fn kind(&self) -> Option<&str> {
+        self.kind.as_deref()
     }
 
     pub fn distance_min(&self) -> Option<Meters> {
@@ -136,6 +129,10 @@ impl RunDetails {
 
     pub fn distance_max(&self) -> Option<Meters> {
         self.distance_max
+    }
+
+    pub fn duration(&self) -> Option<Seconds> {
+        self.duration
     }
 
     pub fn zone(&self) -> Option<&str> {
@@ -254,21 +251,30 @@ mod tests {
     #[test]
     fn create_valid_run_details() {
         let runs = vec![
-            RunDetails::new(
-                RunType::Easy,
+            EnduranceDetails::new(
+                Some("Easy".to_string()),
                 Some(Meters::new(5)),
                 Some(Meters::new(7)),
                 None,
-                true,
-            ),
-            RunDetails::new(
-                RunType::Easy,
-                Some(Meters::new(5)),
-                Some(Meters::new(5)),
                 None,
                 true,
             ),
-            RunDetails::new(RunType::Easy, None, Some(Meters::new(5)), None, true),
+            EnduranceDetails::new(
+                Some("Easy".to_string()),
+                Some(Meters::new(5)),
+                Some(Meters::new(5)),
+                None,
+                None,
+                true,
+            ),
+            EnduranceDetails::new(
+                Some("Easy".to_string()),
+                None,
+                Some(Meters::new(5)),
+                None,
+                None,
+                true,
+            ),
         ];
 
         for run in runs {
@@ -278,14 +284,29 @@ mod tests {
 
     #[test]
     fn create_invalid_run_details() {
-        let run = RunDetails::new(
-            RunType::Easy,
+        let run = EnduranceDetails::new(
+            Some("Easy".to_string()),
             Some(Meters::new(7)),
             Some(Meters::new(5)),
+            None,
             None,
             true,
         );
 
-        assert_eq!(run, Err(RunDetailsError::MinAboveMax));
+        assert_eq!(run, Err(EnduranceDetailsError::MinAboveMax));
+    }
+
+    #[test]
+    fn create_endurance_details_with_seconds() {
+        let run = EnduranceDetails::new(
+            Some("Easy".to_string()),
+            None,
+            None,
+            Some(Seconds::new(2700)),
+            None,
+            true,
+        );
+
+        assert_eq!(run.unwrap().duration(), Some(Seconds::new(2700)));
     }
 }
