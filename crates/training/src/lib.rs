@@ -1,3 +1,4 @@
+pub mod discipline;
 pub mod error;
 pub mod exercise;
 pub mod prescription;
