@@ -327,3 +327,8 @@ Format: one entry per concept, newest at the bottom.
 - Learned in: training plan, step 4 (splitting `session.rs`)
 - Summary: A module can have submodules in a folder with its own name: `session.rs` declares `pub mod exercise;` and Rust loads `session/exercise.rs`. `pub use exercise::SessionExercise;` re-exports a type, so callers write `session::SessionExercise` and need not know the internal split; the path goes down to the type, since re-exporting the module name itself collides with `pub mod`. A file growing past about 300 lines, or holding unrelated types, is split this way in a pure refactor commit; the test count must stay the same.
 - Example: `pub mod exercise; pub use exercise::{SessionExercise, SessionExerciseError};`
+
+## Enum variants that carry data to rule out invalid states, and `matches!`
+- Learned in: training plan, step 4 (`Session`, `SessionForm`)
+- Summary: Data that only belongs to one kind lives inside that variant (`SessionForm::Endurance(EnduranceDetails)`), so a run without details or a rest day with details cannot be built. `matches!(value, Pattern)` returns a `bool` for "is it this variant?"; patterns can use `|`, `_` and `{ .. }`. Storing it in a variable (`let is_rest = matches!(...)`) keeps several rules readable. Fixed facts (form, own vs. external, status) are types; names and planning rules (sport, session size, priority) are data or agent knowledge. Each rule gets a test for the case it must allow, not only for the case it rejects.
+- Example: `if !is_rest && discipline.is_none() { return Err(SessionError::MissingDiscipline); }`
