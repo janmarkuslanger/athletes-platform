@@ -25,7 +25,7 @@ exercises (exists)
 disciplines         id · name (NOCASE UNIQUE)
 exercise_maxes      id · exercise_id · kind (one_rep_max | training_max | working_weight) · side (both | left | right)
                     · load_grams? · recorded_on · note?                        — append-only history
-training_weeks      id · iso_week (UNIQUE, "2026-W50") · notes? · planned_on
+training_weeks      id · iso_week (UNIQUE, "2026-W50") · notes?
 sessions            id · week_id · date · position · form (sets | endurance | free | rest) · discipline_id? (none for rest)
                     · source (own | external: programmed elsewhere, e.g. club or coach, only logged here) · title?
                     · status (planned | done | skipped | cancelled) · note?
