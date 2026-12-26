@@ -46,8 +46,9 @@ impl TrainingWeek {
 #[cfg(test)]
 mod tests {
     use jiff::civil::Date;
+    use uuid::Uuid;
 
-    use crate::session::{SessionForm, SessionSource};
+    use crate::session::{SessionForm, SessionId, SessionSource};
 
     use super::*;
 
@@ -57,13 +58,13 @@ mod tests {
         assert!(week.sessions().is_empty());
 
         let session = Session::new(
+            SessionId::new(Uuid::from_u128(1)),
             Date::constant(2028, 1, 5),
             SessionForm::Rest,
             None,
             SessionSource::Own,
             None,
             None,
-            vec![],
         )
         .unwrap();
 
@@ -77,13 +78,13 @@ mod tests {
         assert!(week.sessions().is_empty());
 
         let session = Session::new(
+            SessionId::new(Uuid::from_u128(1)),
             Date::constant(2028, 1, 1),
             SessionForm::Rest,
             None,
             SessionSource::Own,
             None,
             None,
-            vec![],
         )
         .unwrap();
 

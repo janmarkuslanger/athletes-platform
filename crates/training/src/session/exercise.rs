@@ -1,7 +1,30 @@
+use std::fmt;
+
+use uuid::Uuid;
+
 use crate::{
     exercise::ExerciseId,
     set::{ActualSet, ExerciseResult, ExerciseSet},
 };
+
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct SessionExerciseId(Uuid);
+
+impl SessionExerciseId {
+    pub fn new(uuid: Uuid) -> Self {
+        Self(uuid)
+    }
+
+    pub fn as_uuid(&self) -> Uuid {
+        self.0
+    }
+}
+
+impl fmt::Display for SessionExerciseId {
+    fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
+        write!(f, "{}", self.0)
+    }
+}
 
 #[derive(Debug, PartialEq)]
 pub enum SessionExerciseError {
@@ -11,6 +34,7 @@ pub enum SessionExerciseError {
 
 #[derive(Debug, Clone, PartialEq)]
 pub struct SessionExercise {
+    id: SessionExerciseId,
     exercise_id: ExerciseId,
     optional: bool,
     note: Option<String>,
@@ -21,6 +45,7 @@ pub struct SessionExercise {
 
 impl SessionExercise {
     pub fn new(
+        id: SessionExerciseId,
         exercise_id: ExerciseId,
         optional: bool,
         note: Option<String>,
@@ -31,6 +56,7 @@ impl SessionExercise {
         }
 
         Ok(Self {
+            id,
             exercise_id,
             optional,
             note,
@@ -38,6 +64,10 @@ impl SessionExercise {
             result: None,
             result_note: None,
         })
+    }
+
+    pub fn id(&self) -> SessionExerciseId {
+        self.id
     }
 
     pub fn exercise_id(&self) -> ExerciseId {
@@ -97,6 +127,7 @@ mod tests {
     #[test]
     fn create_session_exercises_with_sets() {
         let session = SessionExercise::new(
+            SessionExerciseId::new(Uuid::from_u128(20)),
             ExerciseId::new(Uuid::from_u128(40)),
             true,
             Some(String::from("Test")),
@@ -114,6 +145,7 @@ mod tests {
     #[test]
     fn create_session_exercises_without_sets_fails() {
         let session = SessionExercise::new(
+            SessionExerciseId::new(Uuid::from_u128(20)),
             ExerciseId::new(Uuid::from_u128(40)),
             true,
             Some(String::from("Test")),
@@ -125,6 +157,7 @@ mod tests {
     #[test]
     fn set_actual_result() {
         let mut session = SessionExercise::new(
+            SessionExerciseId::new(Uuid::from_u128(20)),
             ExerciseId::new(Uuid::from_u128(40)),
             true,
             Some(String::from("Test")),
@@ -145,6 +178,7 @@ mod tests {
     #[test]
     fn set_non_existing_actual_result() {
         let mut session = SessionExercise::new(
+            SessionExerciseId::new(Uuid::from_u128(20)),
             ExerciseId::new(Uuid::from_u128(40)),
             true,
             Some(String::from("Test")),
@@ -166,6 +200,7 @@ mod tests {
     #[test]
     fn set_notes_and_result() {
         let mut session = SessionExercise::new(
+            SessionExerciseId::new(Uuid::from_u128(20)),
             ExerciseId::new(Uuid::from_u128(40)),
             true,
             Some(String::from("Test")),

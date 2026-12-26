@@ -54,7 +54,7 @@ events              id · name · date · distance_meters? · goal? · result?
 - [x] **6. Maxes and events** — `MaxEntry` (kind, side, load, date, note); `Event`.
 
 ### Milestone 2: ports and use cases
-- [ ] **6b. IDs** — `SessionId` and `SessionExerciseId` as newtypes around `Uuid`; `Session` and `SessionExercise` carry their ID (D11).
+- [x] **6b. IDs** — `SessionId` and `SessionExerciseId` as newtypes around `Uuid`; `Session` and `SessionExercise` carry their ID (D11).
 - [ ] **7. Ports** — repositories for weeks (fine-grained, D10), disciplines, maxes and events.
 - [ ] **8. Use cases** — one per tool, with the rules that need stored data (e.g. the week exists, set numbers are unique).
 
