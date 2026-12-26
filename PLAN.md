@@ -48,7 +48,7 @@ events              id · name · date · distance_meters? · goal? · result?
 - [x] **2. Set prescription** — enums with data for reps (fixed, max, AMRAP, hold, complex) and load (fixed, percent of a max, by feel with optional cap, bodyweight); side.
 - [x] **3. Sets and results** — `ExerciseSet` with planned and optional actual values (`Reps`, `Seconds`, `Weight` as newtypes); `ExerciseResult`.
 - [x] **4. Session exercises and sessions** — `SessionExercise`; `EnduranceDetails` (from `RunDetails`); `Discipline` with id and validated name; `Session` with form (endurance details inside the `Endurance` form), discipline, source, status and exercises. No session size and no priority: full/short and which part of a double day comes first are planning rules the agent keeps in the title or note.
-- [ ] **5. Training week** — `TrainingWeek` with its sessions; rule: a session's date lies inside its week.
+- [x] **5. Training week** — `TrainingWeek` with its sessions; rule: a session's date lies inside its week.
 - [ ] **6. Maxes and events** — `MaxEntry` (kind, side, load, date, note); `Event`.
 
 ### Milestone 2: ports and use cases

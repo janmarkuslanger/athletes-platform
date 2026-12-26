@@ -5,5 +5,6 @@ pub mod prescription;
 pub mod repository;
 pub mod session;
 pub mod set;
+pub mod training_week;
 pub mod use_cases;
 pub mod week;
