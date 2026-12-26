@@ -1,3 +1,4 @@
+use crate::discipline::{DisciplineName, DisciplineNameError};
 use crate::exercise::{ExerciseName, ExerciseNameError};
 use crate::repository::RepositoryError;
 use std::fmt;
@@ -7,6 +8,8 @@ pub enum TrainingError {
     InvalidExerciseName(ExerciseNameError),
     Repository(RepositoryError),
     DuplicateExerciseName(ExerciseName),
+    InvalidDisciplineName(DisciplineNameError),
+    DuplicateDisciplineName(DisciplineName),
 }
 
 impl fmt::Display for TrainingError {
@@ -21,6 +24,12 @@ impl fmt::Display for TrainingError {
             TrainingError::DuplicateExerciseName(name) => {
                 write!(f, "exercise already exists: {}", name.as_str())
             }
+            TrainingError::InvalidDisciplineName(error) => {
+                write!(f, "invalid discipline name: {}", error)
+            }
+            TrainingError::DuplicateDisciplineName(name) => {
+                write!(f, "discipline already exists: {}", name.as_str())
+            }
         }
     }
 }
@@ -34,6 +43,12 @@ impl From<ExerciseNameError> for TrainingError {
 impl From<RepositoryError> for TrainingError {
     fn from(error: RepositoryError) -> Self {
         Self::Repository(error)
+    }
+}
+
+impl From<DisciplineNameError> for TrainingError {
+    fn from(error: DisciplineNameError) -> Self {
+        Self::InvalidDisciplineName(error)
     }
 }
 
