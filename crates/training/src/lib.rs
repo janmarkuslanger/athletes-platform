@@ -1,5 +1,6 @@
 pub mod discipline;
 pub mod error;
+pub mod event;
 pub mod exercise;
 pub mod max_entry;
 pub mod prescription;

@@ -332,3 +332,8 @@ Format: one entry per concept, newest at the bottom.
 - Learned in: training plan, step 4 (`Session`, `SessionForm`)
 - Summary: Data that only belongs to one kind lives inside that variant (`SessionForm::Endurance(EnduranceDetails)`), so a run without details or a rest day with details cannot be built. `matches!(value, Pattern)` returns a `bool` for "is it this variant?"; patterns can use `|`, `_` and `{ .. }`. Storing it in a variable (`let is_rest = matches!(...)`) keeps several rules readable. Fixed facts (form, own vs. external, status) are types; names and planning rules (sport, session size, priority) are data or agent knowledge. Each rule gets a test for the case it must allow, not only for the case it rejects.
 - Example: `if !is_rest && discipline.is_none() { return Err(SessionError::MissingDiscipline); }`
+
+## Temporary values and references
+- Learned in: training plan, step 6 (`Event::new`)
+- Summary: A value that is not stored in a variable is a temporary and is freed at the end of the statement. A reference into it, such as `name.to_string().trim()`, would outlive it, so the compiler rejects it (E0716). Borrow from a value that lives long enough (the parameter itself: `name.trim()`) and turn the result into an owned `String` where it is kept.
+- Example: `let name = String::from(name.trim());`
