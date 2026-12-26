@@ -1,9 +1,11 @@
 pub mod discipline;
 pub mod exercise;
+pub mod max;
 pub mod session;
 pub mod week;
 pub use discipline::DisciplineRepository;
 pub use exercise::ExerciseRepository;
+pub use max::MaxRepository;
 pub use session::SessionRepository;
 use std::fmt;
 pub use week::WeekRepository;
