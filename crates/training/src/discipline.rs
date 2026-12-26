@@ -35,7 +35,7 @@ pub enum DisciplineNameError {
 impl fmt::Display for DisciplineNameError {
     fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
         match self {
-            DisciplineNameError::Empty => write!(f, "exercise name is not allowed to be empty"),
+            DisciplineNameError::Empty => write!(f, "discipline name is not allowed to be empty"),
             DisciplineNameError::TooLong => write!(
                 f,
                 "discipline name must be at most {} characters",
