@@ -55,7 +55,7 @@ events              id · name · date · distance_meters? · goal? · result?
 
 ### Milestone 2: ports and use cases
 - [x] **6b. IDs** — `SessionId` and `SessionExerciseId` as newtypes around `Uuid`; `Session` and `SessionExercise` carry their ID (D11).
-- [ ] **7. Ports** — five traits, all async with `Result<_, RepositoryError>`: `DisciplineRepository` (list, save); `WeekRepository` (find_week, save_week, update_week_notes); `SessionRepository` (find/add/update/remove session, find/add/update/remove exercise); `MaxRepository` (record, current, history); `EventRepository` (list, save, update). Use cases load a session or exercise, change it through its domain methods and write it back.
+- [ ] **7. Ports** — five traits, all async with `Result<_, RepositoryError>`: `DisciplineRepository` (list, save); `WeekRepository` (find_week, save_week, update_week_notes); `SessionRepository` (find/add/update/remove session, find/add/update/remove exercise); `MaxRepository` (record, current for all exercises, history of one); `EventRepository` (list, find, save, update; `Event` gets an `EventId`). Use cases load a session or exercise, change it through its domain methods and write it back.
 - [ ] **8. Use cases** — one per tool, with the rules that need stored data (e.g. the week exists, set numbers are unique).
 
 ### Milestone 3: SQLite
@@ -63,7 +63,7 @@ events              id · name · date · distance_meters? · goal? · result?
 - [ ] **10. SQLite repositories** — one per port, sharing the pool.
 
 ### Milestone 4: MCP
-- [ ] **11. DTOs and tools** — disciplines, weeks, sessions, session exercises with sets, set updates, results, maxes, events; exercise tools accept their sets in one call.
+- [ ] **11. DTOs and tools** — disciplines, weeks, sessions, session exercises with sets, set updates, results, maxes, events; exercise tools accept their sets in one call. Responses carry the IDs, so an agent finds them by reading (week → sessions → exercises).
 - [ ] **12. Wiring and check by hand** — server wires the new repositories; plan one real week through Claude Code, log a session's results, record a max.
 
 When the last step is done, this file is deleted.
