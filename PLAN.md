@@ -55,7 +55,7 @@ events              id · name · date · distance_meters? · goal? · result?
 
 ### Milestone 2: ports and use cases
 - [x] **6b. IDs** — `SessionId` and `SessionExerciseId` as newtypes around `Uuid`; `Session` and `SessionExercise` carry their ID (D11).
-- [ ] **7. Ports** — five traits, all async with `Result<_, RepositoryError>`: `DisciplineRepository` (list, save); `WeekRepository` (find_week, save_week, update_week_notes); `SessionRepository` (find/add/update/remove session, find/add/update/remove exercise); `MaxRepository` (record, current for all exercises, history of one); `EventRepository` (list, find, save, update; `Event` gets an `EventId`). Use cases load a session or exercise, change it through its domain methods and write it back.
+- [ ] **7. Ports** — five traits, all async with `Result<_, RepositoryError>`: `DisciplineRepository` (list, save); `WeekRepository` (find_week, save_week, update_week_notes); `SessionRepository` (find/add/update/remove session, find/add/update/remove exercise); `MaxRepository` (record, list: current entries of all exercises, current and history of one); `EventRepository` (list, find, save, update; `Event` gets an `EventId`). Use cases load a session or exercise, change it through its domain methods and write it back.
 - [ ] **8. Use cases** — one per tool, with the rules that need stored data (e.g. the week exists, set numbers are unique).
 
 ### Milestone 3: SQLite
