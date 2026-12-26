@@ -1,4 +1,6 @@
+pub mod discipline;
 pub mod exercise;
+pub use discipline::DisciplineRepository;
 pub use exercise::ExerciseRepository;
 use std::fmt;
 
