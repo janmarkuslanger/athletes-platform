@@ -1,9 +1,11 @@
 pub mod discipline;
+pub mod event;
 pub mod exercise;
 pub mod max;
 pub mod session;
 pub mod week;
 pub use discipline::DisciplineRepository;
+pub use event::EventRepository;
 pub use exercise::ExerciseRepository;
 pub use max::MaxRepository;
 pub use session::SessionRepository;
