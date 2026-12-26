@@ -16,6 +16,8 @@ Moving the existing data from training-manager comes later and is not part of th
 | D6 | MCP tools | Fine-grained: one tool per operation (create week, add session, add exercise with its sets, update set, …). Half-built weeks are allowed. |
 | D7 | Adapters | New ports get a SQLite implementation only; tests that need a repository use SQLite `:memory:`. |
 | D9 | Sports | A session has a fixed form (`sets` · `endurance` · `free` · `rest`) and refers to a discipline. Disciplines are data the agent can add ("Olympic weightlifting", "Running", "Table tennis"), like exercises, so any athlete's sports fit without code changes. Endurance type (easy, intervals, …) is free text. |
+| D10 | Week port | Fine-grained: one port method per change (add session, update set, …), each touching only its rows. Rules that span stored data (a session lies in its week) are checked in the use case before calling the port; `TrainingWeek` is what reading a week returns. |
+| D11 | Addressing | Sessions and session exercises get UUIDv7 IDs (`SessionId`, `SessionExerciseId`), created at the edge; sets are addressed by their position within an exercise. |
 | D8 | Units | Weights in grams, distances in meters, durations in seconds, calendar dates without time. |
 
 ## Data model
@@ -52,7 +54,8 @@ events              id · name · date · distance_meters? · goal? · result?
 - [x] **6. Maxes and events** — `MaxEntry` (kind, side, load, date, note); `Event`.
 
 ### Milestone 2: ports and use cases
-- [ ] **7. Ports** — repositories for weeks (with fine-grained operations), disciplines, maxes and events.
+- [ ] **6b. IDs** — `SessionId` and `SessionExerciseId` as newtypes around `Uuid`; `Session` and `SessionExercise` carry their ID (D11).
+- [ ] **7. Ports** — repositories for weeks (fine-grained, D10), disciplines, maxes and events.
 - [ ] **8. Use cases** — one per tool, with the rules that need stored data (e.g. the week exists, set numbers are unique).
 
 ### Milestone 3: SQLite
