@@ -1,8 +1,10 @@
 pub mod discipline;
 pub mod exercise;
+pub mod week;
 pub use discipline::DisciplineRepository;
 pub use exercise::ExerciseRepository;
 use std::fmt;
+pub use week::WeekRepository;
 
 #[derive(Debug, PartialEq)]
 pub struct RepositoryError {
