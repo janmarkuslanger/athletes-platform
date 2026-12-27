@@ -1,0 +1,113 @@
+use crate::repository::{RepositoryError, SessionRepository, WeekRepository};
+use crate::session::Session;
+use crate::training_week::TrainingWeek;
+use crate::week::IsoWeek;
+use std::sync::Mutex;
+
+pub struct FakeWeekRepository {
+    weeks: Mutex<Vec<TrainingWeek>>,
+}
+
+impl FakeWeekRepository {
+    pub fn new() -> Self {
+        Self {
+            weeks: Mutex::new(Vec::new()),
+        }
+    }
+}
+
+impl WeekRepository for FakeWeekRepository {
+    async fn find_week(&self, week: IsoWeek) -> Result<Option<TrainingWeek>, RepositoryError> {
+        let weeks = self.weeks.lock().unwrap();
+        for training_week in weeks.iter() {
+            if training_week.week() == week {
+                return Ok(Some(training_week.clone()));
+            }
+        }
+
+        Ok(None)
+    }
+
+    async fn save_week(&self, week: &TrainingWeek) -> Result<(), RepositoryError> {
+        let mut weeks = self.weeks.lock().unwrap();
+        weeks.push(week.clone());
+        Ok(())
+    }
+
+    async fn update_week_notes(
+        &self,
+        week: IsoWeek,
+        note: Option<&str>,
+    ) -> Result<(), RepositoryError> {
+        let final_note = note.map(|note| note.to_string());
+
+        for training_week in self.weeks.lock().unwrap().iter_mut() {
+            if training_week.week() == week {
+                training_week.update_notes(final_note);
+                return Ok(());
+            }
+        }
+        Ok(())
+    }
+}
+
+pub struct FakeSessionRepository {
+    sessions: Mutex<Vec<Session>>,
+}
+
+impl FakeSessionRepository {
+    pub fn new() -> Self {
+        Self {
+            sessions: Mutex::new(Vec::new()),
+        }
+    }
+}
+
+impl SessionRepository for FakeSessionRepository {
+    async fn add_session(&self, _week: IsoWeek, session: &Session) -> Result<(), RepositoryError> {
+        self.sessions.lock().unwrap().push(session.clone());
+        Ok(())
+    }
+    async fn find_session(
+        &self,
+        id: crate::session::SessionId,
+    ) -> Result<Option<Session>, RepositoryError> {
+        for session in self.sessions.lock().unwrap().iter() {
+            if session.id() == id {
+                return Ok(Some(session.clone()));
+            }
+        }
+        Ok(None)
+    }
+    async fn add_exercise(
+        &self,
+        _id: crate::session::SessionId,
+        _exercise: &crate::session::SessionExercise,
+    ) -> Result<(), RepositoryError> {
+        todo!()
+    }
+    async fn find_exercise(
+        &self,
+        _exercise_id: crate::session::SessionExerciseId,
+    ) -> Result<Option<crate::session::SessionExercise>, RepositoryError> {
+        todo!()
+    }
+    async fn remove_exercise(
+        &self,
+        _exercise_id: crate::session::SessionExerciseId,
+    ) -> Result<(), RepositoryError> {
+        todo!()
+    }
+    async fn remove_session(&self, _id: crate::session::SessionId) -> Result<(), RepositoryError> {
+        todo!()
+    }
+    async fn update_exercise(
+        &self,
+        _exercise: &crate::session::SessionExercise,
+    ) -> Result<(), RepositoryError> {
+        todo!()
+    }
+    async fn update_session(&self, _session: &Session) -> Result<(), RepositoryError> {
+        todo!()
+    }
+}

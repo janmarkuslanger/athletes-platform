@@ -38,61 +38,14 @@ pub async fn update_week_notes(
 
 #[cfg(test)]
 mod tests {
-    use std::sync::Mutex;
+
+    use crate::use_cases::fakes::FakeWeekRepository;
 
     use super::*;
-    use crate::repository::RepositoryError;
-
-    struct FakeRepository {
-        weeks: Mutex<Vec<TrainingWeek>>,
-    }
-
-    impl FakeRepository {
-        pub fn new() -> Self {
-            Self {
-                weeks: Mutex::new(Vec::new()),
-            }
-        }
-    }
-
-    impl WeekRepository for FakeRepository {
-        async fn find_week(&self, week: IsoWeek) -> Result<Option<TrainingWeek>, RepositoryError> {
-            let weeks = self.weeks.lock().unwrap();
-            for training_week in weeks.iter() {
-                if training_week.week() == week {
-                    return Ok(Some(training_week.clone()));
-                }
-            }
-
-            Ok(None)
-        }
-
-        async fn save_week(&self, week: &TrainingWeek) -> Result<(), RepositoryError> {
-            let mut weeks = self.weeks.lock().unwrap();
-            weeks.push(week.clone());
-            Ok(())
-        }
-
-        async fn update_week_notes(
-            &self,
-            week: IsoWeek,
-            note: Option<&str>,
-        ) -> Result<(), RepositoryError> {
-            let final_note = note.map(|note| note.to_string());
-
-            for training_week in self.weeks.lock().unwrap().iter_mut() {
-                if training_week.week() == week {
-                    training_week.update_notes(final_note);
-                    return Ok(());
-                }
-            }
-            Ok(())
-        }
-    }
 
     #[tokio::test]
     async fn create_week_saves_once_and_rejects_duplicate() {
-        let repo = FakeRepository::new();
+        let repo = FakeWeekRepository::new();
         let iso_week = IsoWeek::new(2028, 1).unwrap();
 
         let result = create_week(&repo, iso_week, None).await;
@@ -112,7 +65,7 @@ mod tests {
 
     #[tokio::test]
     async fn add_notes() {
-        let repo = FakeRepository::new();
+        let repo = FakeWeekRepository::new();
         let iso_week = IsoWeek::new(2028, 1).unwrap();
         let training_week = TrainingWeek::new(iso_week, None);
         repo.save_week(&training_week).await.unwrap();
