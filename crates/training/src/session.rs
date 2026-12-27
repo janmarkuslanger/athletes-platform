@@ -146,6 +146,10 @@ impl Session {
     pub fn status(&self) -> SessionStatus {
         self.status
     }
+
+    pub fn set_status(&mut self, status: SessionStatus) {
+        self.status = status;
+    }
 }
 
 #[cfg(test)]

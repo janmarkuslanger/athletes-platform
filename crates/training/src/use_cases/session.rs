@@ -1,7 +1,7 @@
 use crate::{
     error::TrainingError,
     repository::{SessionRepository, WeekRepository},
-    session::Session,
+    session::{Session, SessionId, SessionStatus},
     use_cases::get_week,
     week::IsoWeek,
 };
@@ -15,6 +15,20 @@ pub async fn add_session(
     let mut training_week = get_week(week_repo, week).await?;
     training_week.add_session(session.clone())?;
     session_repo.add_session(week, &session).await?;
+    Ok(session)
+}
+
+pub async fn set_session_status(
+    repo: &impl SessionRepository,
+    id: SessionId,
+    status: SessionStatus,
+) -> Result<Session, TrainingError> {
+    let mut session = repo
+        .find_session(id)
+        .await?
+        .ok_or(TrainingError::SessionNotFound(id))?;
+    session.set_status(status);
+    repo.update_session(&session).await?;
     Ok(session)
 }
 
@@ -94,5 +108,61 @@ mod tests {
         let session = create_session(Date::constant(2026, 10, 10));
         let result = add_session(&week_repo, &session_repo, iso_week, session).await;
         assert_eq!(result, Err(TrainingError::WeekNotFound(iso_week)));
+    }
+
+    #[tokio::test]
+    async fn set_session_status_saves_new_status() {
+        let week_repo = FakeWeekRepository::new();
+        let session_repo = FakeSessionRepository::new();
+
+        let iso_week = IsoWeek::new(2026, 50).unwrap();
+
+        create_week(&week_repo, iso_week, None).await.unwrap();
+
+        let session = create_session(Date::constant(2026, 12, 10));
+        add_session(&week_repo, &session_repo, iso_week, session.clone())
+            .await
+            .unwrap();
+
+        set_session_status(&session_repo, session.id(), SessionStatus::Done)
+            .await
+            .unwrap();
+
+        let found_session = session_repo
+            .find_session(session.id())
+            .await
+            .unwrap()
+            .unwrap();
+
+        assert_eq!(found_session.status(), SessionStatus::Done);
+    }
+
+    #[tokio::test]
+    async fn set_session_status_rejects_unknown_session() {
+        let week_repo = FakeWeekRepository::new();
+        let session_repo = FakeSessionRepository::new();
+
+        let iso_week = IsoWeek::new(2026, 50).unwrap();
+
+        create_week(&week_repo, iso_week, None).await.unwrap();
+
+        let session = create_session(Date::constant(2026, 12, 10));
+        add_session(&week_repo, &session_repo, iso_week, session.clone())
+            .await
+            .unwrap();
+
+        let result = set_session_status(
+            &session_repo,
+            SessionId::new(Uuid::from_u128(2234)),
+            SessionStatus::Done,
+        )
+        .await;
+
+        assert_eq!(
+            result,
+            Err(TrainingError::SessionNotFound(SessionId::new(
+                Uuid::from_u128(2234)
+            )))
+        );
     }
 }

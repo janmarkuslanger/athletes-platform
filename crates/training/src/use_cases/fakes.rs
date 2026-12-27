@@ -107,7 +107,13 @@ impl SessionRepository for FakeSessionRepository {
     ) -> Result<(), RepositoryError> {
         todo!()
     }
-    async fn update_session(&self, _session: &Session) -> Result<(), RepositoryError> {
-        todo!()
+    async fn update_session(&self, update_session: &Session) -> Result<(), RepositoryError> {
+        for session in self.sessions.lock().unwrap().iter_mut() {
+            if session.id() == update_session.id() {
+                *session = update_session.clone();
+                return Ok(());
+            }
+        }
+        Ok(())
     }
 }
