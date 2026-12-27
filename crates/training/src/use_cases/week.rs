@@ -26,6 +26,16 @@ pub async fn get_week(
     found_week.ok_or(TrainingError::WeekNotFound(week))
 }
 
+pub async fn update_week_notes(
+    repo: &impl WeekRepository,
+    week: IsoWeek,
+    notes: Option<&str>,
+) -> Result<(), TrainingError> {
+    get_week(repo, week).await?;
+    repo.update_week_notes(week, notes).await?;
+    Ok(())
+}
+
 #[cfg(test)]
 mod tests {
     use std::sync::Mutex;
@@ -65,10 +75,18 @@ mod tests {
 
         async fn update_week_notes(
             &self,
-            _week: IsoWeek,
-            _note: Option<&str>,
+            week: IsoWeek,
+            note: Option<&str>,
         ) -> Result<(), RepositoryError> {
-            todo!();
+            let final_note = note.map(|note| note.to_string());
+
+            for training_week in self.weeks.lock().unwrap().iter_mut() {
+                if training_week.week() == week {
+                    training_week.update_notes(final_note);
+                    return Ok(());
+                }
+            }
+            Ok(())
         }
     }
 
@@ -90,5 +108,24 @@ mod tests {
         let iso_week = IsoWeek::new(2028, 2).unwrap();
         let not_found = get_week(&repo, iso_week).await;
         assert_eq!(not_found, Err(TrainingError::WeekNotFound(iso_week)));
+    }
+
+    #[tokio::test]
+    async fn add_notes() {
+        let repo = FakeRepository::new();
+        let iso_week = IsoWeek::new(2028, 1).unwrap();
+        let training_week = TrainingWeek::new(iso_week, None);
+        repo.save_week(&training_week).await.unwrap();
+        let training_week = get_week(&repo, iso_week).await.unwrap();
+        assert!(training_week.notes().is_none());
+        update_week_notes(&repo, iso_week, Some("Hello world!"))
+            .await
+            .unwrap();
+        let training_week = get_week(&repo, iso_week).await.unwrap();
+        assert_eq!(training_week.notes(), Some("Hello world!"));
+
+        let iso_week = IsoWeek::new(2028, 10).unwrap();
+        let result = update_week_notes(&repo, iso_week, Some("Hello world!")).await;
+        assert_eq!(result, Err(TrainingError::WeekNotFound(iso_week)));
     }
 }

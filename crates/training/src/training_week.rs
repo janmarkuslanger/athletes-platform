@@ -25,6 +25,10 @@ impl TrainingWeek {
         self.week
     }
 
+    pub fn update_notes(&mut self, notes: Option<String>) {
+        self.notes = notes;
+    }
+
     pub fn notes(&self) -> Option<&str> {
         self.notes.as_deref()
     }
