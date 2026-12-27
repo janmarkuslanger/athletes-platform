@@ -1,6 +1,7 @@
 use crate::discipline::{DisciplineName, DisciplineNameError};
 use crate::exercise::{ExerciseName, ExerciseNameError};
 use crate::repository::RepositoryError;
+use crate::training_week::TrainingWeekError;
 use crate::week::IsoWeek;
 use std::fmt;
 
@@ -13,6 +14,7 @@ pub enum TrainingError {
     DuplicateDisciplineName(DisciplineName),
     WeekAlreadyExists(IsoWeek),
     WeekNotFound(IsoWeek),
+    TrainingWeek(TrainingWeekError),
 }
 
 impl fmt::Display for TrainingError {
@@ -39,6 +41,9 @@ impl fmt::Display for TrainingError {
             TrainingError::WeekNotFound(week) => {
                 write!(f, "week not found: {}", week)
             }
+            TrainingError::TrainingWeek(error) => {
+                write!(f, "{}", error)
+            }
         }
     }
 }
@@ -58,6 +63,12 @@ impl From<RepositoryError> for TrainingError {
 impl From<DisciplineNameError> for TrainingError {
     fn from(error: DisciplineNameError) -> Self {
         Self::InvalidDisciplineName(error)
+    }
+}
+
+impl From<TrainingWeekError> for TrainingError {
+    fn from(error: TrainingWeekError) -> Self {
+        Self::TrainingWeek(error)
     }
 }
 

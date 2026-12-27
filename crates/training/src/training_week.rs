@@ -1,3 +1,5 @@
+use std::fmt;
+
 use crate::{session::Session, week::IsoWeek};
 
 #[derive(Debug, PartialEq)]
@@ -44,6 +46,16 @@ impl TrainingWeek {
 
         self.sessions.push(session);
         Ok(())
+    }
+}
+
+impl fmt::Display for TrainingWeekError {
+    fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
+        match self {
+            TrainingWeekError::SessionOutsideWeek => {
+                write!(f, "session date lies outside its week")
+            }
+        }
     }
 }
 
