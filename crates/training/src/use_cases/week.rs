@@ -18,6 +18,14 @@ pub async fn create_week(
     Ok(training_week)
 }
 
+pub async fn get_week(
+    repo: &impl WeekRepository,
+    week: IsoWeek,
+) -> Result<TrainingWeek, TrainingError> {
+    let found_week = repo.find_week(week).await?;
+    found_week.ok_or(TrainingError::WeekNotFound(week))
+}
+
 #[cfg(test)]
 mod tests {
     use std::sync::Mutex;
@@ -72,11 +80,15 @@ mod tests {
         let result = create_week(&repo, iso_week, None).await;
         assert!(result.is_ok());
 
-        let found_training_week = repo.find_week(iso_week).await.unwrap().unwrap();
+        let found_training_week = get_week(&repo, iso_week).await.unwrap();
         assert_eq!(found_training_week.week().week(), 1);
         assert_eq!(found_training_week.week().year(), 2028);
 
         let result = create_week(&repo, iso_week, None).await;
         assert_eq!(result, Err(TrainingError::WeekAlreadyExists(iso_week)));
+
+        let iso_week = IsoWeek::new(2028, 2).unwrap();
+        let not_found = get_week(&repo, iso_week).await;
+        assert_eq!(not_found, Err(TrainingError::WeekNotFound(iso_week)));
     }
 }
