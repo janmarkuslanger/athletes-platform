@@ -337,3 +337,8 @@ Format: one entry per concept, newest at the bottom.
 - Learned in: training plan, step 6 (`Event::new`)
 - Summary: A value that is not stored in a variable is a temporary and is freed at the end of the statement. A reference into it, such as `name.to_string().trim()`, would outlive it, so the compiler rejects it (E0716). Borrow from a value that lives long enough (the parameter itself: `name.trim()`) and turn the result into an owned `String` where it is kept.
 - Example: `let name = String::from(name.trim());`
+
+## `.iter()`, `.iter_mut()` and the `MutexGuard`
+- Learned in: training plan, step 8 (fake `WeekRepository`)
+- Summary: `lock().unwrap()` returns a `MutexGuard`, which holds the lock while it lives and gives access to the value behind it; methods of the inner list can be called on it directly, but a `for` loop needs `.iter()`. `.iter()` yields a shared reference to each element and leaves the list in place, so returning an element needs `.clone()`. `.iter_mut()` yields `&mut` references that change elements inside the list; it needs a mutable binding. A value moved inside a loop body counts as moved on every pass, so `return` right after the move tells the compiler no further pass follows.
+- Example: `for training_week in weeks.iter_mut() { if training_week.week() == week { training_week.update_notes(notes); return Ok(()); } }`
