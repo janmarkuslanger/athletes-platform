@@ -1,6 +1,6 @@
 use crate::exercise::Exercise;
 use crate::repository::{ExerciseRepository, RepositoryError, SessionRepository, WeekRepository};
-use crate::session::Session;
+use crate::session::{Session, SessionExercise};
 use crate::training_week::TrainingWeek;
 use crate::week::IsoWeek;
 use std::sync::Mutex;
@@ -54,12 +54,14 @@ impl WeekRepository for FakeWeekRepository {
 
 pub struct FakeSessionRepository {
     sessions: Mutex<Vec<Session>>,
+    exercises: Mutex<Vec<SessionExercise>>,
 }
 
 impl FakeSessionRepository {
     pub fn new() -> Self {
         Self {
             sessions: Mutex::new(Vec::new()),
+            exercises: Mutex::new(Vec::new()),
         }
     }
 }
@@ -83,15 +85,21 @@ impl SessionRepository for FakeSessionRepository {
     async fn add_exercise(
         &self,
         _id: crate::session::SessionId,
-        _exercise: &crate::session::SessionExercise,
+        exercise: &crate::session::SessionExercise,
     ) -> Result<(), RepositoryError> {
-        todo!()
+        self.exercises.lock().unwrap().push(exercise.clone());
+        Ok(())
     }
     async fn find_exercise(
         &self,
-        _exercise_id: crate::session::SessionExerciseId,
+        exercise_id: crate::session::SessionExerciseId,
     ) -> Result<Option<crate::session::SessionExercise>, RepositoryError> {
-        todo!()
+        for exercise in self.exercises.lock().unwrap().iter() {
+            if exercise.id() == exercise_id {
+                return Ok(Some(exercise.clone()));
+            }
+        }
+        Ok(None)
     }
     async fn remove_exercise(
         &self,
