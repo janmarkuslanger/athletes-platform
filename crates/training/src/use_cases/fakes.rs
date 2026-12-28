@@ -116,9 +116,16 @@ impl SessionRepository for FakeSessionRepository {
     }
     async fn update_exercise(
         &self,
-        _exercise: &crate::session::SessionExercise,
+        new_exercise: &crate::session::SessionExercise,
     ) -> Result<(), RepositoryError> {
-        todo!()
+        for exercise in self.exercises.lock().unwrap().iter_mut() {
+            if exercise.id() == new_exercise.id() {
+                *exercise = new_exercise.clone();
+                return Ok(());
+            }
+        }
+
+        Ok(())
     }
     async fn update_session(&self, update_session: &Session) -> Result<(), RepositoryError> {
         for session in self.sessions.lock().unwrap().iter_mut() {

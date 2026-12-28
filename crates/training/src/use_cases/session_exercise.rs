@@ -1,7 +1,8 @@
 use crate::{
     error::TrainingError,
     repository::{ExerciseRepository, SessionRepository},
-    session::{SessionExercise, SessionId},
+    session::{SessionExercise, SessionExerciseId, SessionId},
+    set::ActualSet,
     use_cases::get_session,
 };
 
@@ -27,6 +28,27 @@ pub async fn add_session_exercise(
     Ok(new_exercise)
 }
 
+pub async fn get_session_exercise(
+    repo: &impl SessionRepository,
+    id: SessionExerciseId,
+) -> Result<SessionExercise, TrainingError> {
+    repo.find_exercise(id)
+        .await?
+        .ok_or(TrainingError::SessionExerciseNotFound(id))
+}
+
+pub async fn record_set(
+    repo: &impl SessionRepository,
+    id: SessionExerciseId,
+    position: usize,
+    actual: ActualSet,
+) -> Result<SessionExercise, TrainingError> {
+    let mut session_exercise = get_session_exercise(repo, id).await?;
+    session_exercise.record_set(position, actual)?;
+    repo.update_exercise(&session_exercise).await?;
+    Ok(session_exercise)
+}
+
 #[cfg(test)]
 mod tests {
     use jiff::civil::Date;
@@ -35,8 +57,11 @@ mod tests {
     use crate::{
         discipline::DisciplineId,
         exercise::{Exercise, ExerciseId, ExerciseName},
-        prescription::{LoadTarget, RepsTarget, Side},
-        session::{Session, SessionError, SessionExerciseId, SessionForm, SessionSource},
+        prescription::{LoadTarget, Reps, RepsTarget, Side, Weight},
+        session::{
+            Session, SessionError, SessionExerciseError, SessionExerciseId, SessionForm,
+            SessionSource,
+        },
         set::ExerciseSet,
         use_cases::fakes::{FakeExerciseRepository, FakeSessionRepository},
         week::IsoWeek,
@@ -172,6 +197,78 @@ mod tests {
         assert_eq!(
             result,
             Err(TrainingError::Session(SessionError::ExercisesNotAllowed))
+        );
+    }
+
+    #[tokio::test]
+    async fn record_set_saves_actual_set() {
+        let session_repo = FakeSessionRepository::new();
+        let session_exercise = create_session_exercise(ExerciseId::new(Uuid::from_u128(1)));
+        let session_id = SessionId::new(Uuid::from_u128(2));
+        session_repo
+            .add_exercise(session_id, &session_exercise)
+            .await
+            .unwrap();
+
+        let set = ActualSet::new(Some(Reps::new(8)), Some(Weight::from_grams(1000000)), None);
+        record_set(&session_repo, session_exercise.id(), 0, set)
+            .await
+            .unwrap();
+
+        let session_exercise = session_repo
+            .find_exercise(session_exercise.id())
+            .await
+            .unwrap()
+            .unwrap();
+
+        assert_eq!(session_exercise.sets()[0].actual(), Some(set));
+    }
+
+    #[tokio::test]
+    async fn record_set_rejects_unknown_position() {
+        let session_repo = FakeSessionRepository::new();
+        let session_exercise = create_session_exercise(ExerciseId::new(Uuid::from_u128(1)));
+        let session_id = SessionId::new(Uuid::from_u128(2));
+        session_repo
+            .add_exercise(session_id, &session_exercise)
+            .await
+            .unwrap();
+
+        let set = ActualSet::new(Some(Reps::new(8)), Some(Weight::from_grams(1000000)), None);
+        let result = record_set(&session_repo, session_exercise.id(), 5, set).await;
+
+        assert_eq!(
+            result,
+            Err(TrainingError::SessionExercise(
+                SessionExerciseError::SetNotFound
+            ))
+        );
+    }
+
+    #[tokio::test]
+    async fn record_set_rejects_unknown_exercise() {
+        let session_repo = FakeSessionRepository::new();
+        let session_exercise = create_session_exercise(ExerciseId::new(Uuid::from_u128(1)));
+        let session_id = SessionId::new(Uuid::from_u128(2));
+        session_repo
+            .add_exercise(session_id, &session_exercise)
+            .await
+            .unwrap();
+
+        let set = ActualSet::new(Some(Reps::new(8)), Some(Weight::from_grams(1000000)), None);
+        let result = record_set(
+            &session_repo,
+            SessionExerciseId::new(Uuid::from_u128(1212)),
+            5,
+            set,
+        )
+        .await;
+
+        assert_eq!(
+            result,
+            Err(TrainingError::SessionExerciseNotFound(
+                SessionExerciseId::new(Uuid::from_u128(1212))
+            ))
         );
     }
 }
