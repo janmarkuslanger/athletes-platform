@@ -25,21 +25,22 @@ Moving the existing data from training-manager comes later and is not part of th
 ```
 exercises (exists)
 disciplines         id · name (NOCASE UNIQUE)
-exercise_maxes      id · exercise_id · kind (one_rep_max | training_max | working_weight) · side (both | left | right)
-                    · load_grams? · recorded_on · note?                        — append-only history
-training_weeks      id · iso_week (UNIQUE, "2026-W50") · notes?
-sessions            id · week_id · date · position · form (sets | endurance | free | rest) · discipline_id? (none for rest)
+exercise_maxes      id (autoincrement, keeps insertion order) · exercise_id · kind (one_rep_max | training_max | working_weight)
+                    · side (both | left | right) · load_grams? · recorded_on · note?          — append-only history
+training_weeks      iso_week (primary key, "2026-W50") · notes?
+sessions            id · iso_week · date · position · form (sets | endurance | free | rest) · discipline_id? (none for rest)
                     · source (own | external: programmed elsewhere, e.g. club or coach, only logged here) · title?
                     · status (planned | done | skipped | cancelled) · note?
 endurance_details   session_id · kind? (free text: easy, intervals, long, …) · distance_min_meters? · distance_max_meters?
                     · duration_seconds? · zone? · indoor
 session_exercises   id · session_id · position · exercise_id · optional · note?
                     · result? (as_planned | changed | failed | skipped) · result_note?
-exercise_sets       id · session_exercise_id · set_number · side (both | left | right)
-                    · planned_reps_kind (fixed | max | amrap | hold | complex) · planned_reps? · planned_complex?
-                    · planned_hold_seconds? · planned_load_kind (fixed | percent | by_feel | bodyweight)
+exercise_sets       (session_exercise_id, position) · side (both | left | right)
+                    · planned_reps_kind (fixed | range | max | amrap | hold | complex) · planned_reps? · planned_reps_max?
+                    · planned_hold_seconds? · planned_complex? · planned_load_kind (fixed | percent | by_feel | bodyweight)
                     · planned_load_grams? · planned_percent? · planned_percent_of_exercise_id? · planned_load_cap_grams?
-                    · actual_reps? · actual_load_grams? · actual_hold_seconds? · note?
+                    · actual_recorded (separates "not recorded" from "recorded, values unknown")
+                    · actual_reps? · actual_load_grams? · actual_hold_seconds?
 events              id · name · date · distance_meters? · goal? · result?
 ```
 
@@ -59,7 +60,7 @@ events              id · name · date · distance_meters? · goal? · result?
 - [x] **8. Use cases** — one per tool, with the rules that need stored data (e.g. the week exists, set numbers are unique).
 
 ### Milestone 3: SQLite
-- [ ] **9. Migrations** — tables above as new numbered migrations.
+- [x] **9. Migrations** — tables above as new numbered migrations.
 - [ ] **10. SQLite repositories** — one per port, sharing the pool.
 
 ### Milestone 4: MCP
