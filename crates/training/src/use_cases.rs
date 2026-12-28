@@ -11,6 +11,7 @@ pub use session::{
 };
 pub use session_exercise::{
     add_session_exercise, get_session_exercise, record_exercise_result, record_set,
+    remove_session_exercise,
 };
 #[cfg(test)]
 mod fakes;

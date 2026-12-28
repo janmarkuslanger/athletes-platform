@@ -61,6 +61,15 @@ pub async fn record_exercise_result(
     Ok(session_exercise)
 }
 
+pub async fn remove_session_exercise(
+    repo: &impl SessionRepository,
+    id: SessionExerciseId,
+) -> Result<(), TrainingError> {
+    get_session_exercise(repo, id).await?;
+    repo.remove_exercise(id).await?;
+    Ok(())
+}
+
 #[cfg(test)]
 mod tests {
     use jiff::civil::Date;
@@ -309,5 +318,25 @@ mod tests {
             .unwrap();
         assert_eq!(saved.result(), Some(ExerciseResult::Failed));
         assert_eq!(saved.result_note(), Some("missed the last rep"));
+    }
+
+    #[tokio::test]
+    async fn remove_session_exercise_deletes_exercise() {
+        let session_repo = FakeSessionRepository::new();
+        let session_exercise = create_session_exercise(ExerciseId::new(Uuid::from_u128(1)));
+        session_repo
+            .add_exercise(SessionId::new(Uuid::from_u128(2)), &session_exercise)
+            .await
+            .unwrap();
+
+        remove_session_exercise(&session_repo, session_exercise.id())
+            .await
+            .unwrap();
+
+        let found = session_repo
+            .find_exercise(session_exercise.id())
+            .await
+            .unwrap();
+        assert!(found.is_none());
     }
 }

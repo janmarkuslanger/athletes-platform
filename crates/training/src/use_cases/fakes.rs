@@ -103,9 +103,13 @@ impl SessionRepository for FakeSessionRepository {
     }
     async fn remove_exercise(
         &self,
-        _exercise_id: crate::session::SessionExerciseId,
+        exercise_id: crate::session::SessionExerciseId,
     ) -> Result<(), RepositoryError> {
-        todo!()
+        self.exercises
+            .lock()
+            .unwrap()
+            .retain(|exercise| exercise.id() != exercise_id);
+        Ok(())
     }
     async fn remove_session(&self, id: crate::session::SessionId) -> Result<(), RepositoryError> {
         self.sessions
