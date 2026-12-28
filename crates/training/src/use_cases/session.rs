@@ -32,6 +32,20 @@ pub async fn set_session_status(
     Ok(session)
 }
 
+pub async fn update_session_note(
+    repo: &impl SessionRepository,
+    id: SessionId,
+    note: Option<String>,
+) -> Result<Session, TrainingError> {
+    let mut session = repo
+        .find_session(id)
+        .await?
+        .ok_or(TrainingError::SessionNotFound(id))?;
+    session.update_note(note);
+    repo.update_session(&session).await?;
+    Ok(session)
+}
+
 #[cfg(test)]
 mod tests {
     use jiff::civil::Date;
@@ -155,6 +169,62 @@ mod tests {
             &session_repo,
             SessionId::new(Uuid::from_u128(2234)),
             SessionStatus::Done,
+        )
+        .await;
+
+        assert_eq!(
+            result,
+            Err(TrainingError::SessionNotFound(SessionId::new(
+                Uuid::from_u128(2234)
+            )))
+        );
+    }
+
+    #[tokio::test]
+    async fn update_session_note_saves_new_note() {
+        let week_repo = FakeWeekRepository::new();
+        let session_repo = FakeSessionRepository::new();
+
+        let iso_week = IsoWeek::new(2026, 50).unwrap();
+
+        create_week(&week_repo, iso_week, None).await.unwrap();
+
+        let session = create_session(Date::constant(2026, 12, 10));
+        add_session(&week_repo, &session_repo, iso_week, session.clone())
+            .await
+            .unwrap();
+
+        update_session_note(&session_repo, session.id(), Some("Hello world".to_string()))
+            .await
+            .unwrap();
+
+        let found_session = session_repo
+            .find_session(session.id())
+            .await
+            .unwrap()
+            .unwrap();
+
+        assert_eq!(found_session.note(), Some("Hello world"));
+    }
+
+    #[tokio::test]
+    async fn update_session_note_rejects_unknown_session() {
+        let week_repo = FakeWeekRepository::new();
+        let session_repo = FakeSessionRepository::new();
+
+        let iso_week = IsoWeek::new(2026, 50).unwrap();
+
+        create_week(&week_repo, iso_week, None).await.unwrap();
+
+        let session = create_session(Date::constant(2026, 12, 10));
+        add_session(&week_repo, &session_repo, iso_week, session.clone())
+            .await
+            .unwrap();
+
+        let result = update_session_note(
+            &session_repo,
+            SessionId::new(Uuid::from_u128(2234)),
+            Some("Whatever".to_string()),
         )
         .await;
 

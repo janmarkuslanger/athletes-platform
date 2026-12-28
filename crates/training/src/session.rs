@@ -135,6 +135,10 @@ impl Session {
         self.title.as_deref()
     }
 
+    pub fn update_note(&mut self, note: Option<String>) {
+        self.note = note;
+    }
+
     pub fn note(&self) -> Option<&str> {
         self.note.as_deref()
     }
