@@ -347,3 +347,8 @@ Format: one entry per concept, newest at the bottom.
 - Learned in: training plan, step 8 (fake `SessionRepository::remove_session`)
 - Summary: A closure is a nameless function written where it is needed: parameters between `|…|`, then the expression it returns. It can use variables from its surroundings without passing them. `Vec::retain(closure)` keeps only the elements for which the closure returns `true`; the closure receives each element as a reference.
 - Example: `sessions.retain(|session| session.id() != id);`
+
+## `.iter().any(…)`
+- Learned in: training plan, step 8 (`add_session_exercise`)
+- Summary: `any` walks the elements and returns `true` as soon as the closure returns `true` for one of them, otherwise `false`. The closure receives each element as a reference. It answers "is there at least one …?" without a loop and a flag.
+- Example: `exercises.iter().any(|exercise| exercise.id() == new_exercise.exercise_id())`
