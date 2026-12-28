@@ -5,6 +5,6 @@ pub use discipline::{add_discipline, list_disciplines};
 pub use exercise::{add_exercise, list_exercises};
 pub use week::{create_week, get_week, update_week_notes};
 pub mod session;
-pub use session::{add_session, set_session_status, update_session_note};
+pub use session::{add_session, get_session, set_session_status, update_session_note};
 #[cfg(test)]
 mod fakes;

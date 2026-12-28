@@ -6,6 +6,15 @@ use crate::{
     week::IsoWeek,
 };
 
+pub async fn get_session(
+    repo: &impl SessionRepository,
+    id: SessionId,
+) -> Result<Session, TrainingError> {
+    repo.find_session(id)
+        .await?
+        .ok_or(TrainingError::SessionNotFound(id))
+}
+
 pub async fn add_session(
     week_repo: &impl WeekRepository,
     session_repo: &impl SessionRepository,
@@ -23,10 +32,7 @@ pub async fn set_session_status(
     id: SessionId,
     status: SessionStatus,
 ) -> Result<Session, TrainingError> {
-    let mut session = repo
-        .find_session(id)
-        .await?
-        .ok_or(TrainingError::SessionNotFound(id))?;
+    let mut session = get_session(repo, id).await?;
     session.set_status(status);
     repo.update_session(&session).await?;
     Ok(session)
@@ -37,10 +43,7 @@ pub async fn update_session_note(
     id: SessionId,
     note: Option<String>,
 ) -> Result<Session, TrainingError> {
-    let mut session = repo
-        .find_session(id)
-        .await?
-        .ok_or(TrainingError::SessionNotFound(id))?;
+    let mut session = get_session(repo, id).await?;
     session.update_note(note);
     repo.update_session(&session).await?;
     Ok(session)
