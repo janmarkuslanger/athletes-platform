@@ -98,8 +98,12 @@ impl SessionRepository for FakeSessionRepository {
     ) -> Result<(), RepositoryError> {
         todo!()
     }
-    async fn remove_session(&self, _id: crate::session::SessionId) -> Result<(), RepositoryError> {
-        todo!()
+    async fn remove_session(&self, id: crate::session::SessionId) -> Result<(), RepositoryError> {
+        self.sessions
+            .lock()
+            .unwrap()
+            .retain(|session| session.id() != id);
+        Ok(())
     }
     async fn update_exercise(
         &self,

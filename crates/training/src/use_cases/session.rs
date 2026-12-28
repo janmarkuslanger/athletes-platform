@@ -49,6 +49,15 @@ pub async fn update_session_note(
     Ok(session)
 }
 
+pub async fn remove_session(
+    repo: &impl SessionRepository,
+    id: SessionId,
+) -> Result<(), TrainingError> {
+    get_session(repo, id).await?;
+    repo.remove_session(id).await?;
+    Ok(())
+}
+
 #[cfg(test)]
 mod tests {
     use jiff::civil::Date;
@@ -237,5 +246,32 @@ mod tests {
                 Uuid::from_u128(2234)
             )))
         );
+    }
+
+    #[tokio::test]
+    async fn remove_session_deletes_session() {
+        let week_repo = FakeWeekRepository::new();
+        let session_repo = FakeSessionRepository::new();
+
+        let iso_week = IsoWeek::new(2026, 50).unwrap();
+
+        create_week(&week_repo, iso_week, None).await.unwrap();
+
+        let session = create_session(Date::constant(2026, 12, 10));
+        add_session(&week_repo, &session_repo, iso_week, session.clone())
+            .await
+            .unwrap();
+
+        let found_session = session_repo.find_session(session.id()).await.unwrap();
+
+        assert!(found_session.is_some());
+
+        remove_session(&session_repo, found_session.unwrap().id())
+            .await
+            .unwrap();
+
+        let found_session = session_repo.find_session(session.id()).await.unwrap();
+
+        assert!(found_session.is_none());
     }
 }

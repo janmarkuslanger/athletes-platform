@@ -342,3 +342,8 @@ Format: one entry per concept, newest at the bottom.
 - Learned in: training plan, step 8 (fake `WeekRepository`)
 - Summary: `lock().unwrap()` returns a `MutexGuard`, which holds the lock while it lives and gives access to the value behind it; methods of the inner list can be called on it directly, but a `for` loop needs `.iter()`. `.iter()` yields a shared reference to each element and leaves the list in place, so returning an element needs `.clone()`. `.iter_mut()` yields `&mut` references that change elements inside the list; it needs a mutable binding. A value moved inside a loop body counts as moved on every pass, so `return` right after the move tells the compiler no further pass follows.
 - Example: `for training_week in weeks.iter_mut() { if training_week.week() == week { training_week.update_notes(notes); return Ok(()); } }`
+
+## Closures and `Vec::retain`
+- Learned in: training plan, step 8 (fake `SessionRepository::remove_session`)
+- Summary: A closure is a nameless function written where it is needed: parameters between `|…|`, then the expression it returns. It can use variables from its surroundings without passing them. `Vec::retain(closure)` keeps only the elements for which the closure returns `true`; the closure receives each element as a reference.
+- Example: `sessions.retain(|session| session.id() != id);`
