@@ -56,6 +56,18 @@ pub enum SessionError {
     ExercisesNotAllowed,
 }
 
+impl fmt::Display for SessionError {
+    fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
+        match self {
+            Self::ExercisesNotAllowed => write!(f, "only sessions with sets can have exercises"),
+            Self::MissingDiscipline => {
+                write!(f, "a session needs a discipline unless it is a rest day")
+            }
+            Self::RestWithDiscipline => write!(f, "a rest day has no discipline"),
+        }
+    }
+}
+
 #[derive(Debug, Clone, PartialEq)]
 pub struct Session {
     id: SessionId,
