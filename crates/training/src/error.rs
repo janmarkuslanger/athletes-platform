@@ -1,4 +1,5 @@
 use crate::discipline::{DisciplineName, DisciplineNameError};
+use crate::event::EventId;
 use crate::exercise::{ExerciseId, ExerciseName, ExerciseNameError};
 use crate::repository::RepositoryError;
 use crate::session::{SessionError, SessionExerciseError, SessionExerciseId, SessionId};
@@ -21,6 +22,7 @@ pub enum TrainingError {
     ExerciseNotFound(ExerciseId),
     SessionExercise(SessionExerciseError),
     SessionExerciseNotFound(SessionExerciseId),
+    EventNotFound(EventId),
 }
 
 impl fmt::Display for TrainingError {
@@ -64,6 +66,9 @@ impl fmt::Display for TrainingError {
             }
             TrainingError::SessionExerciseNotFound(id) => {
                 write!(f, "session exercise not found: {}", id)
+            }
+            TrainingError::EventNotFound(id) => {
+                write!(f, "event not found: {}", id)
             }
         }
     }

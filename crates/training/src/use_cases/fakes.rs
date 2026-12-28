@@ -1,5 +1,10 @@
-use crate::exercise::Exercise;
-use crate::repository::{ExerciseRepository, RepositoryError, SessionRepository, WeekRepository};
+use crate::event::{Event, EventId};
+use crate::exercise::{Exercise, ExerciseId};
+use crate::max_entry::MaxEntry;
+use crate::repository::{
+    EventRepository, ExerciseRepository, MaxRepository, RepositoryError, SessionRepository,
+    WeekRepository,
+};
 use crate::session::{Session, SessionExercise};
 use crate::training_week::TrainingWeek;
 use crate::week::IsoWeek;
@@ -162,6 +167,81 @@ impl ExerciseRepository for FakeExerciseRepository {
     async fn save(&self, exercise: &Exercise) -> Result<(), RepositoryError> {
         let mut exercises = self.exercises.lock().unwrap();
         exercises.push(exercise.clone());
+        Ok(())
+    }
+}
+
+pub struct FakeMaxRepository {
+    entries: Mutex<Vec<MaxEntry>>,
+}
+
+impl FakeMaxRepository {
+    pub fn new() -> Self {
+        Self {
+            entries: Mutex::new(Vec::new()),
+        }
+    }
+}
+
+impl MaxRepository for FakeMaxRepository {
+    async fn record(&self, entry: &MaxEntry) -> Result<(), RepositoryError> {
+        self.entries.lock().unwrap().push(entry.clone());
+        Ok(())
+    }
+
+    async fn list(&self) -> Result<Vec<MaxEntry>, RepositoryError> {
+        todo!()
+    }
+
+    async fn history(&self, exercise_id: ExerciseId) -> Result<Vec<MaxEntry>, RepositoryError> {
+        let mut history = Vec::new();
+        for entry in self.entries.lock().unwrap().iter() {
+            if entry.exercise_id() == exercise_id {
+                history.push(entry.clone());
+            }
+        }
+        Ok(history)
+    }
+}
+
+pub struct FakeEventRepository {
+    events: Mutex<Vec<Event>>,
+}
+
+impl FakeEventRepository {
+    pub fn new() -> Self {
+        Self {
+            events: Mutex::new(Vec::new()),
+        }
+    }
+}
+
+impl EventRepository for FakeEventRepository {
+    async fn list(&self) -> Result<Vec<Event>, RepositoryError> {
+        Ok(self.events.lock().unwrap().clone())
+    }
+
+    async fn find(&self, id: EventId) -> Result<Option<Event>, RepositoryError> {
+        for event in self.events.lock().unwrap().iter() {
+            if event.id() == id {
+                return Ok(Some(event.clone()));
+            }
+        }
+        Ok(None)
+    }
+
+    async fn save(&self, event: &Event) -> Result<(), RepositoryError> {
+        self.events.lock().unwrap().push(event.clone());
+        Ok(())
+    }
+
+    async fn update(&self, new_event: &Event) -> Result<(), RepositoryError> {
+        for event in self.events.lock().unwrap().iter_mut() {
+            if event.id() == new_event.id() {
+                *event = new_event.clone();
+                return Ok(());
+            }
+        }
         Ok(())
     }
 }
