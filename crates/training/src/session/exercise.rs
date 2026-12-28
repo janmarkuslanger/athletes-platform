@@ -26,6 +26,15 @@ impl fmt::Display for SessionExerciseId {
     }
 }
 
+impl fmt::Display for SessionExerciseError {
+    fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
+        match self {
+            SessionExerciseError::NoSets => write!(f, "an exercise needs at least one set"),
+            SessionExerciseError::SetNotFound => write!(f, "no set at this position"),
+        }
+    }
+}
+
 #[derive(Debug, PartialEq)]
 pub enum SessionExerciseError {
     NoSets,

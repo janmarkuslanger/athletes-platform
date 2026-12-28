@@ -1,7 +1,7 @@
 use crate::discipline::{DisciplineName, DisciplineNameError};
 use crate::exercise::{ExerciseId, ExerciseName, ExerciseNameError};
 use crate::repository::RepositoryError;
-use crate::session::{SessionError, SessionId};
+use crate::session::{SessionError, SessionExerciseError, SessionExerciseId, SessionId};
 use crate::training_week::TrainingWeekError;
 use crate::week::IsoWeek;
 use std::fmt;
@@ -19,6 +19,8 @@ pub enum TrainingError {
     SessionNotFound(SessionId),
     Session(SessionError),
     ExerciseNotFound(ExerciseId),
+    SessionExercise(SessionExerciseError),
+    SessionExerciseNotFound(SessionExerciseId),
 }
 
 impl fmt::Display for TrainingError {
@@ -57,6 +59,12 @@ impl fmt::Display for TrainingError {
             TrainingError::Session(error) => {
                 write!(f, "{}", error)
             }
+            TrainingError::SessionExercise(error) => {
+                write!(f, "{}", error)
+            }
+            TrainingError::SessionExerciseNotFound(id) => {
+                write!(f, "session exercise not found: {}", id)
+            }
         }
     }
 }
@@ -88,6 +96,12 @@ impl From<TrainingWeekError> for TrainingError {
 impl From<SessionError> for TrainingError {
     fn from(error: SessionError) -> Self {
         Self::Session(error)
+    }
+}
+
+impl From<SessionExerciseError> for TrainingError {
+    fn from(error: SessionExerciseError) -> Self {
+        Self::SessionExercise(error)
     }
 }
 
