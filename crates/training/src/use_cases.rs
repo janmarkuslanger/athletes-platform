@@ -9,6 +9,8 @@ pub mod session_exercise;
 pub use session::{
     add_session, get_session, remove_session, set_session_status, update_session_note,
 };
-pub use session_exercise::{add_session_exercise, get_session_exercise, record_set};
+pub use session_exercise::{
+    add_session_exercise, get_session_exercise, record_exercise_result, record_set,
+};
 #[cfg(test)]
 mod fakes;

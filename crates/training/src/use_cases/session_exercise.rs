@@ -2,7 +2,7 @@ use crate::{
     error::TrainingError,
     repository::{ExerciseRepository, SessionRepository},
     session::{SessionExercise, SessionExerciseId, SessionId},
-    set::ActualSet,
+    set::{ActualSet, ExerciseResult},
     use_cases::get_session,
 };
 
@@ -45,6 +45,18 @@ pub async fn record_set(
 ) -> Result<SessionExercise, TrainingError> {
     let mut session_exercise = get_session_exercise(repo, id).await?;
     session_exercise.record_set(position, actual)?;
+    repo.update_exercise(&session_exercise).await?;
+    Ok(session_exercise)
+}
+
+pub async fn record_exercise_result(
+    repo: &impl SessionRepository,
+    id: SessionExerciseId,
+    result: ExerciseResult,
+    note: Option<String>,
+) -> Result<SessionExercise, TrainingError> {
+    let mut session_exercise = get_session_exercise(repo, id).await?;
+    session_exercise.record_result(result, note);
     repo.update_exercise(&session_exercise).await?;
     Ok(session_exercise)
 }
@@ -270,5 +282,32 @@ mod tests {
                 SessionExerciseId::new(Uuid::from_u128(1212))
             ))
         );
+    }
+
+    #[tokio::test]
+    async fn record_exercise_result_saves_result_and_note() {
+        let session_repo = FakeSessionRepository::new();
+        let session_exercise = create_session_exercise(ExerciseId::new(Uuid::from_u128(1)));
+        session_repo
+            .add_exercise(SessionId::new(Uuid::from_u128(2)), &session_exercise)
+            .await
+            .unwrap();
+
+        record_exercise_result(
+            &session_repo,
+            session_exercise.id(),
+            ExerciseResult::Failed,
+            Some("missed the last rep".to_string()),
+        )
+        .await
+        .unwrap();
+
+        let saved = session_repo
+            .find_exercise(session_exercise.id())
+            .await
+            .unwrap()
+            .unwrap();
+        assert_eq!(saved.result(), Some(ExerciseResult::Failed));
+        assert_eq!(saved.result_note(), Some("missed the last rep"));
     }
 }
