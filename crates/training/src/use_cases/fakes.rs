@@ -1,4 +1,5 @@
-use crate::repository::{RepositoryError, SessionRepository, WeekRepository};
+use crate::exercise::Exercise;
+use crate::repository::{ExerciseRepository, RepositoryError, SessionRepository, WeekRepository};
 use crate::session::Session;
 use crate::training_week::TrainingWeek;
 use crate::week::IsoWeek;
@@ -118,6 +119,30 @@ impl SessionRepository for FakeSessionRepository {
                 return Ok(());
             }
         }
+        Ok(())
+    }
+}
+
+pub struct FakeExerciseRepository {
+    exercises: Mutex<Vec<Exercise>>,
+}
+
+impl FakeExerciseRepository {
+    pub fn new() -> Self {
+        Self {
+            exercises: Mutex::new(Vec::new()),
+        }
+    }
+}
+
+impl ExerciseRepository for FakeExerciseRepository {
+    async fn list(&self) -> Result<Vec<Exercise>, RepositoryError> {
+        let exercises = self.exercises.lock().unwrap();
+        Ok(exercises.clone())
+    }
+    async fn save(&self, exercise: &Exercise) -> Result<(), RepositoryError> {
+        let mut exercises = self.exercises.lock().unwrap();
+        exercises.push(exercise.clone());
         Ok(())
     }
 }

@@ -35,33 +35,8 @@ pub async fn add_exercise(
 mod tests {
     use super::*;
     use crate::exercise::{ExerciseId, ExerciseName, ExerciseNameError};
-    use crate::repository::RepositoryError;
-    use std::sync::Mutex;
+    use crate::use_cases::fakes::FakeExerciseRepository;
     use uuid::Uuid;
-
-    struct FakeRepository {
-        exercises: Mutex<Vec<Exercise>>,
-    }
-
-    impl FakeRepository {
-        fn new() -> Self {
-            Self {
-                exercises: Mutex::new(Vec::new()),
-            }
-        }
-    }
-
-    impl ExerciseRepository for FakeRepository {
-        async fn list(&self) -> Result<Vec<Exercise>, RepositoryError> {
-            let exercises = self.exercises.lock().unwrap();
-            Ok(exercises.clone())
-        }
-        async fn save(&self, exercise: &Exercise) -> Result<(), RepositoryError> {
-            let mut exercises = self.exercises.lock().unwrap();
-            exercises.push(exercise.clone());
-            Ok(())
-        }
-    }
 
     fn create_exercise(id: u128, name: &str) -> Exercise {
         let id = ExerciseId::new(Uuid::from_u128(id));
@@ -71,7 +46,7 @@ mod tests {
 
     #[tokio::test]
     async fn list_exercises_returns_saved_exercises() {
-        let repo = FakeRepository::new();
+        let repo = FakeExerciseRepository::new();
         let deadlift = create_exercise(48, "Deadlift");
         repo.save(&deadlift).await.unwrap();
 
@@ -86,7 +61,7 @@ mod tests {
 
     #[tokio::test]
     async fn add_correct_exercise() {
-        let repo = FakeRepository::new();
+        let repo = FakeExerciseRepository::new();
         let id = ExerciseId::new(Uuid::from_u128(48));
         let exercise = add_exercise(&repo, id, "Deadlift").await.unwrap();
         assert_eq!(exercise.id(), id);
@@ -97,7 +72,7 @@ mod tests {
 
     #[tokio::test]
     async fn add_empty_exercise_shows_error() {
-        let repo = FakeRepository::new();
+        let repo = FakeExerciseRepository::new();
         let id = ExerciseId::new(Uuid::from_u128(48));
         let result = add_exercise(&repo, id, "").await;
         assert_eq!(
@@ -110,7 +85,7 @@ mod tests {
 
     #[tokio::test]
     async fn add_exact_duplicated_exercise_shows_error() {
-        let repo = FakeRepository::new();
+        let repo = FakeExerciseRepository::new();
         let id = ExerciseId::new(Uuid::from_u128(48));
         let result = add_exercise(&repo, id, "Deadlift").await;
         let exercises = list_exercises(&repo).await.unwrap();
@@ -129,7 +104,7 @@ mod tests {
 
     #[tokio::test]
     async fn add_different_duplicated_exercise_shows_error() {
-        let repo = FakeRepository::new();
+        let repo = FakeExerciseRepository::new();
         let id = ExerciseId::new(Uuid::from_u128(48));
         let result = add_exercise(&repo, id, "Deadlift").await;
         let exercises = list_exercises(&repo).await.unwrap();
