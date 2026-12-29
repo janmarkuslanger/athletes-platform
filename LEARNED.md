@@ -352,3 +352,8 @@ Format: one entry per concept, newest at the bottom.
 - Learned in: training plan, step 8 (`add_session_exercise`)
 - Summary: `any` walks the elements and returns `true` as soon as the closure returns `true` for one of them, otherwise `false`. The closure receives each element as a reference. It answers "is there at least one …?" without a loop and a flag.
 - Example: `exercises.iter().any(|exercise| exercise.id() == new_exercise.exercise_id())`
+
+## `Option::map` and `str::parse`
+- Learned in: training plan, step 10 (`SqliteEventRepository`)
+- Summary: `Option::map(closure)` turns `Some(x)` into `Some(closure(x))` and leaves `None` as `None`; it works on one value or none, not on a list. A function that takes exactly the inner value can be passed instead of a closure (`map(Meters::new)`). `text.parse()` converts text into another type and returns a `Result`, because the conversion can fail; the target type comes from how the result is used or from an annotation. Errors from the database are turned into `RepositoryError` with `map_err` and `?` instead of `unwrap`, so a broken row does not crash the server.
+- Example: `let distance = event.distance().map(|m| m.meters());` and `let date = self.date.parse().map_err(|error| RepositoryError::new(&format!("invalid date in database: {error}")))?;`

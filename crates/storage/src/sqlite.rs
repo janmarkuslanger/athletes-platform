@@ -1,6 +1,8 @@
 pub mod discipline;
+pub mod event;
 pub mod exercise;
 pub use discipline::SqliteDisciplineRepository;
+pub use event::SqliteEventRepository;
 pub use exercise::SqliteExerciseRepository;
 
 use sqlx::sqlite::{SqliteConnectOptions, SqlitePool, SqlitePoolOptions};

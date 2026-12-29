@@ -10,6 +10,14 @@ pub enum EventError {
     EmptyName,
 }
 
+impl fmt::Display for EventError {
+    fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
+        match self {
+            EventError::EmptyName => write!(f, "event name is not allowed to be empty"),
+        }
+    }
+}
+
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub struct EventId(Uuid);
 
